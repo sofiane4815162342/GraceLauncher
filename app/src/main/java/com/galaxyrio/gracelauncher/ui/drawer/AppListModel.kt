@@ -1,6 +1,5 @@
 package com.galaxyrio.gracelauncher.ui.drawer
 
-import com.galaxyrio.gracelauncher.data.LauncherAlphabet
 import com.galaxyrio.gracelauncher.data.LauncherApp
 import com.galaxyrio.gracelauncher.data.LauncherAppOrder
 import com.galaxyrio.gracelauncher.data.LauncherFolder
@@ -9,6 +8,7 @@ import com.galaxyrio.gracelauncher.data.AppListBlock
 import com.galaxyrio.gracelauncher.data.AppListLayout
 import com.galaxyrio.gracelauncher.data.CategoryIcon
 import com.galaxyrio.gracelauncher.data.CategoryPlacement
+import com.galaxyrio.gracelauncher.data.SectionOrder
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -58,8 +58,7 @@ class AppListModel(apps: List<LauncherApp>, folders: List<LauncherFolder> = empt
     // Use exactly the same name/pinyin ordering and alphabet sections as apps.
     private val grouped = (apps.filterNot { it.key == settingsApp?.key } + inlineFolders.values.map(LauncherFolder::asApp))
         .sortedWith(LauncherAppOrder).groupBy(LauncherApp::section)
-    private val appLetters = LauncherAlphabet.filter { it != "#" && it in grouped } +
-        grouped.keys.filter { it !in LauncherAlphabet }.sorted() +
+    private val appLetters = grouped.keys.filter { it != "#" }.sortedWith(SectionOrder) +
         if ("#" in grouped) listOf("#") else emptyList()
     private val drawerFolders = folders.filter { it.placement.inAppList && it.appListAtBottom }
     private val foldersByKey = (folders + listOfNotNull(privateFolder, workFolder, recentlyInstalledFolder))

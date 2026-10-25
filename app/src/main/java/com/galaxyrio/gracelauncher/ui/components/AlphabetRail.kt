@@ -153,6 +153,9 @@ fun AlphabetRail(
     val railTopPx by rememberUpdatedState(with(density) { topOffset.toPx() })
     val cellHeight = height / entries.size
     val cellHeightPx = with(density) { cellHeight.toPx() }
+    // Dense multilingual rails share the viewport; keep each glyph inside its cell.
+    val cellFontSize = (cellHeight.value * 0.95f / density.fontScale).sp
+    val glyphFontSize = if (cellFontSize < fontSize) cellFontSize else fontSize
     val waveRadius = with(density) { 82.dp.toPx() }
     val basePull = with(density) { 50.dp.toPx() }
     val rightTouchWidth = (alphabet?.rightTouchWidth?.coerceIn(28, 56) ?: 48).dp
@@ -165,7 +168,7 @@ fun AlphabetRail(
     val indicatorGap = with(density) { 14.dp.toPx() }
     // Leave room for the rail's widest glyph (or its 18dp home star),
     // independently of the larger indicator's radius and animation scale.
-    val railGlyphHalfWidth = with(density) { maxOf(18.dp.toPx(), fontSize.toPx()) / 2f }
+    val railGlyphHalfWidth = with(density) { maxOf(18.dp.toPx(), glyphFontSize.toPx()) / 2f }
     // Only visuals move. The pointer surface stays put, avoiding coordinate feedback
     // when the rail floats beyond its configured range.
     val drift by animateFloatAsState(
@@ -338,8 +341,8 @@ fun AlphabetRail(
                                 color = color,
                                 style = TextStyle(
                                     fontFamily = fontFamily,
-                                    fontSize = fontSize,
-                                    lineHeight = fontSize * (16f / 14f),
+                                    fontSize = glyphFontSize,
+                                    lineHeight = glyphFontSize * (16f / 14f),
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     shadow = if (onWallpaper) appearance.textShadow else null,
                                 ),

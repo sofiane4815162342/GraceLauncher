@@ -1,6 +1,6 @@
 package com.galaxyrio.gracelauncher.data
 
-private const val russianAlphabet = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
+internal const val russianAlphabet = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
 private val russianLatin = listOf(
     "a", "b", "v", "g", "d", "e", "yo", "zh", "z", "i", "y", "k", "l", "m", "n", "o",
     "p", "r", "s", "t", "u", "f", "kh", "ts", "ch", "sh", "shch", "", "y", "", "e", "yu", "ya",

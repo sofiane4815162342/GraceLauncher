@@ -27,7 +27,7 @@ class LocalizedAppSearchTest {
             }
         }
         assertEquals("Яндекс", app.label)
-        assertEquals("Y", app.section)
+        assertEquals("Я", app.section)
         assertNull(SearchNames("Яндекс").score(SearchQuery("Yandex", false)))
         assertNull(SearchNames("Yandeks").score(SearchQuery("Yandex", false)))
         assertNull(SearchNames("x").score(SearchQuery("ks", true)))
@@ -41,7 +41,7 @@ class LocalizedAppSearchTest {
             assertTrue(AppSearchIndex(renamed).matches(SearchQuery(query, false)))
         }
         assertTrue(AppSearchIndex(renamed).matches(SearchQuery("fixture.browser", false)))
-        assertEquals("B", renamed.section)
+        assertEquals("Б", renamed.section)
         assertEquals("Yandex", renamed.copy(userSerial = 10, isWorkProfile = true).englishLabel)
         val shortcut = LauncherShortcut("new", app.packageName, "Новая вкладка", null).asApp(app)
         assertNull(shortcut.englishLabel) // An owner's name is not a translation of a shortcut.
@@ -103,9 +103,9 @@ class LocalizedAppSearchTest {
 
     @Test fun russianSectionsAndOrderAreSharedWithNonAppEntries() {
         val labels = listOf("Яндекс", "Юла", "Чат", "Ёж", "Еда", "1Password")
-        assertEquals(listOf("Y", "Y", "C", "Y", "E", "#"), labels.map(::sectionForLabel))
+        assertEquals(listOf("Я", "Ю", "Ч", "Ё", "E", "#"), labels.map(::sectionForLabel))
         val apps = labels.mapIndexed { i, label -> LauncherApp(ComponentName("fixture", "Activity$i"), label, null) }
         assertEquals(labels.sortedWith(LauncherLabelOrder), apps.sortedWith(LauncherAppOrder).map { it.label })
-        assertEquals("C", app.copy(label = "Чат").section)
+        assertEquals("Ч", app.copy(label = "Чат").section)
     }
 }
