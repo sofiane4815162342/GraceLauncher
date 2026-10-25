@@ -26,6 +26,7 @@ import com.galaxyrio.gracelauncher.R
 import com.galaxyrio.gracelauncher.ui.settings.LocalSettingsBottomInset
 import com.galaxyrio.gracelauncher.data.ItemIcon
 import com.galaxyrio.gracelauncher.data.sectionForLabel
+import com.galaxyrio.gracelauncher.data.SectionOrder
 import com.galaxyrio.gracelauncher.data.LauncherLabelOrder
 import com.galaxyrio.gracelauncher.data.SearchNames
 import com.galaxyrio.gracelauncher.data.SearchQuery
@@ -45,7 +46,7 @@ internal fun IconPackGrid(
 ) {
     val grouped = remember(names, matchedName) {
         names.filterNot { it == matchedName }.groupBy(::sectionForLabel)
-            .toSortedMap(compareBy<String> { it == "#" }.thenBy { it })
+            .toSortedMap(SectionOrder)
             .mapValues { (_, icons) -> icons.sortedWith(LauncherLabelOrder) }
     }
     val term = query.trim().replace('_', ' ')

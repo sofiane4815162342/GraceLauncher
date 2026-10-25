@@ -61,10 +61,23 @@ data class LauncherApp(
     val key: String = folderId?.let { "folder:$it" } ?: shortcut?.key ?: activityKey
     val packageName: String = componentName.packageName
     val sortKey: String = appSortKey(label)
-    val section: String = sectionForSortKey(sortKey)
+    val section: String = sectionForLabel(label)
 }
 
-val LauncherAlphabet: List<String> = ('A'..'Z').map(Char::toString) + "#"
+/** Cyrillic letters that share a glyph with a Latin one anchor one merged section. */
+private val cyrillicHomoglyphs = mapOf(
+    'А' to 'A', 'В' to 'B', 'Е' to 'E', 'К' to 'K', 'М' to 'M', 'Н' to 'H',
+    'О' to 'O', 'Р' to 'P', 'С' to 'C', 'Т' to 'T', 'Х' to 'X',
+)
+
+/** The label's first letter in its own script, or null before any other character. */
+internal fun labelFirstLetter(label: String): String? {
+    val normalized = Normalizer.normalize(label.trim(), Normalizer.Form.NFKC)
+    if (normalized.isEmpty()) return null
+    val initial = normalized.codePointAt(0)
+    if (!Character.isLetter(initial)) return null
+    return String(Character.toChars(initial)).uppercase(Locale.ROOT)
+}
 
 private val combiningMarks = Regex("\\p{Mn}+")
 private val spacing = Regex("\\s+")
@@ -106,7 +119,39 @@ private object RomanizedLabels {
     fun transform(label: String): String = transliterator?.transliterate(label) ?: label
 }
 
-fun sectionForLabel(label: String): String = sectionForSortKey(appSortKey(label))
+/**
+ * The section shows a Cyrillic label's first letter as written instead of its
+ * transliteration bucket: it keeps its native letter (Я stays Я) or joins the
+ * Latin homoglyph's section (К joins K). A homoglyph section is always displayed
+ * by its Latin letter only — no duplicate Cyrillic glyph. Every other script
+ * keeps the romanized A–Z section, including the search index and
+ * within-section order.
+ */
+fun sectionForLabel(label: String): String {
+    val initial = labelFirstLetter(label)
+    if (initial != null &&
+        Character.UnicodeScript.of(initial.codePointAt(0)) == Character.UnicodeScript.CYRILLIC
+    ) {
+        return cyrillicHomoglyphs[initial[0]]?.toString() ?: initial
+    }
+    return sectionForSortKey(appSortKey(label))
+}
+
+/** Latin sections first, then Cyrillic in Russian order, other scripts, then '#'. */
+internal val SectionOrder: Comparator<String> = compareBy { section: String -> sectionOrderKey(section) }
+
+private val russianSectionOrder: Map<String, Int> =
+    russianAlphabet.mapIndexed { index, letter -> letter.uppercaseChar().toString() to index }.toMap()
+
+private fun sectionOrderKey(section: String): String = when {
+    section.length == 1 && section[0] in 'A'..'Z' -> "0$section"
+    section in russianSectionOrder -> "1" + russianSectionOrder.getValue(section).toString().padStart(2, '0')
+    section.length == 1 &&
+        Character.UnicodeScript.of(section.codePointAt(0)) == Character.UnicodeScript.CYRILLIC ->
+        "2" + section.codePointAt(0).toString().padStart(5, '0')
+    section == "#" -> "4"
+    else -> "3$section"
+}
 
 private fun sectionForSortKey(key: String): String {
     if (key.isEmpty()) return "#"
@@ -116,8 +161,8 @@ private fun sectionForSortKey(key: String): String {
 
 /** Stable across refreshes and renames, regardless of the device UI language. */
 val LauncherAppOrder: Comparator<LauncherApp> = compareBy<LauncherApp> { it.section == "#" }
-    .thenBy { it.section }.thenBy { it.sortKey }.thenBy { it.label }.thenBy { it.key }
+    .thenBy(SectionOrder) { it.section }.thenBy { it.sortKey }.thenBy { it.label }.thenBy { it.key }
 
 /** The same alphabetical policy for named entries that are not LauncherApps. */
 internal val LauncherLabelOrder: Comparator<String> = compareBy<String> { sectionForLabel(it) == "#" }
-    .thenBy { sectionForLabel(it) }.thenBy { appSortKey(it) }.thenBy { it }
+    .thenBy(SectionOrder) { sectionForLabel(it) }.thenBy { appSortKey(it) }.thenBy { it }
