@@ -14,4 +14,10 @@ class SectionOrderTest {
     fun russianYoSortsBetweenYeAndZhe() {
         assertEquals(listOf("Е", "Ё", "Ж"), listOf("Ж", "Ё", "Е").sortedWith(SectionOrder))
     }
+
+    @Test
+    fun greekSectionsFollowCyrillicInGreekAlphabetOrder() {
+        val sections = listOf("#", "Ω", "Γ", "Ξ", "Z", "A", "Я", "Σ", "І")
+        assertEquals(listOf("A", "Z", "Я", "І", "Γ", "Ξ", "Σ", "Ω", "#"), sections.sortedWith(SectionOrder))
+    }
 }

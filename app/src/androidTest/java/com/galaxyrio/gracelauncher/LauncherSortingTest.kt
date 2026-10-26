@@ -3,8 +3,10 @@ package com.galaxyrio.gracelauncher
 import android.content.ComponentName
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
+import com.galaxyrio.gracelauncher.data.FolderPlacement
 import com.galaxyrio.gracelauncher.data.LauncherApp
 import com.galaxyrio.gracelauncher.data.LauncherAppOrder
+import com.galaxyrio.gracelauncher.data.LauncherFolder
 import com.galaxyrio.gracelauncher.data.sectionForLabel
 import com.galaxyrio.gracelauncher.ui.drawer.AppListModel
 import com.galaxyrio.gracelauncher.ui.drawer.DrawerItem
@@ -35,5 +37,53 @@ class LauncherSortingTest {
         assertEquals(expected, apps.sortedWith(LauncherAppOrder).map { it.label })
         assertEquals(expected, AppListModel(apps).items.filterIsInstance<DrawerItem.App>().map { it.app.label })
         assertEquals("A", apps.first().copy(label = "Alipay").section)
+    }
+
+    @Test
+    fun disablingMultilingualSectionsRestoresTheRomanizedAlphabet() {
+        val apps = listOf("Галерея", "Яндекс", "Chrome").mapIndexed { i, label ->
+            LauncherApp(ComponentName("example.sorting", "App$i"), label, null)
+        }
+        val items = AppListModel(apps, multilingualSections = false).items
+        assertEquals(listOf("C", "G", "Y"), items.filterIsInstance<DrawerItem.Header>().map { it.section })
+        // One row per app, each under its transliterated letter.
+        assertEquals(listOf("Chrome", "Галерея", "Яндекс"),
+            items.filterIsInstance<DrawerItem.App>().map { it.app.label })
+    }
+
+    @Test
+    fun greekAppsKeepTheirNativeSectionsInTheModel() {
+        val apps = listOf("Χάρτες", "Chrome", "Δοκιμή", "Λειτουργικό").mapIndexed { i, label ->
+            LauncherApp(ComponentName("example.sorting", "App$i"), label, null)
+        }
+        val items = AppListModel(apps).items
+        // Latin first, then Greek in alphabet order; Χ shares the Latin X glyph.
+        assertEquals(listOf("C", "X", "Δ", "Λ"), items.filterIsInstance<DrawerItem.Header>().map { it.section })
+        assertEquals(listOf("Chrome", "Χάρτες", "Δοκιμή", "Λειτουργικό"),
+            items.filterIsInstance<DrawerItem.App>().map { it.app.label })
+    }
+
+    @Test
+    fun duplicatedAppsAppearUnderBothTheirNativeAndRomanizedLetters() {
+        val apps = listOf("Галерея", "Chrome").mapIndexed { i, label ->
+            LauncherApp(ComponentName("example.sorting", "App$i"), label, null)
+        }
+        val items = AppListModel(apps, duplicateRomanized = true).items
+        assertEquals(listOf("C", "G", "Г"), items.filterIsInstance<DrawerItem.Header>().map { it.section })
+        val rows = items.filterIsInstance<DrawerItem.App>()
+        // The Latin app is never duplicated; the Cyrillic one appears twice.
+        assertEquals(listOf("Chrome", "Галерея", "Галерея"), rows.map { it.app.label })
+        assertEquals(listOf("C", "G", "Г"), rows.map { it.section })
+        // LazyColumn keys stay unique across the two copies.
+        assertEquals(rows.map { it.key }.toSet().size, rows.size)
+    }
+
+    @Test
+    fun duplicatedInlineFoldersKeepDistinctKeys() {
+        val folder = LauncherFolder("gallery", "Галерея", emptyList(), FolderPlacement.AppList, appListAtBottom = false)
+        val items = AppListModel(emptyList(), listOf(folder), duplicateRomanized = true).items
+        assertEquals(listOf("G", "Г"), items.filterIsInstance<DrawerItem.Folder>().map { it.section })
+        // The same folder in two sections must not share a LazyColumn key.
+        assertEquals(items.size, items.map { it.key }.distinct().size)
     }
 }
