@@ -98,6 +98,11 @@
     <string name="private_space_lock">Bloquear o espaço privado</string>
     <string name="app_name">Grace launcher</string>
     <string name="alphabet_scroller">Rolagem rápida via alfabeto</string>
+
+    <string name="alphabet_native_sections">Seções na escrita nativa</string>
+    <string name="alphabet_native_sections_summary">Mostrar nomes de apps em outros alfabetos sob as próprias letras no índice A-Z em vez das transliteradas</string>
+    <string name="alphabet_duplicate_romanized">Duplicar no índice latino</string>
+    <string name="alphabet_duplicate_romanized_summary">Listar cada app também sob a letra latina do nome transliterado, para encontrá-la por qualquer grafia</string>
     <string name="back_home">Voltar à tela inicial</string>
     <string name="jump_to_letter">Aplicativos que começam com %1$s</string>
     <string name="jump_to_section">Ir para %1$s</string>

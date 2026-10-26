@@ -561,6 +561,10 @@
     <string name="alphabet_top">Posizione superiore</string>
     <string name="alphabet_bottom">Posizione inferiore</string>
     <string name="alphabet_free_movement">Movimento libero</string>
+    <string name="alphabet_native_sections">Sezioni in scrittura originale</string>
+    <string name="alphabet_native_sections_summary">Mostra i nomi delle app in alfabeti diversi con le loro lettere nell\'elenco A-Z invece delle lettere traslitterate</string>
+    <string name="alphabet_duplicate_romanized">Duplica nell\'elenco latino</string>
+    <string name="alphabet_duplicate_romanized_summary">Elenca ogni app anche sotto la lettera latina del nome traslitterato, così la trovi con entrambe le grafie</string>
     <string name="alphabet_automatic_spacing">Automatico · spaziatura di %1$d dp</string>
     <string name="work_profile_enable">Abilita raggruppamento Profilo di lavoro</string>
     <string name="settings_lab">Lab</string>

@@ -745,11 +745,14 @@ internal fun LauncherScreen(
     val categoryTime = categoryNow.atZone(java.time.ZoneId.systemDefault())
     val categoryMinute = categoryTime.hour * 60 + categoryTime.minute
     val categoryDay = categoryTime.dayOfWeek
+    val alphabetSettings = uiState.settings.listAppearance.alphabet
     val model = remember(appListApps, uiState.folders, privateFolder, privateExpanded, privateApps, recentFolder, workFolder, workExpanded,
-        workApps, usageRanking, appListLayout, appCategories, categoryMembers, categoryHeadphones, categoryMinute, categoryDay) {
+        workApps, usageRanking, appListLayout, appCategories, categoryMembers, categoryHeadphones, categoryMinute, categoryDay,
+        alphabetSettings.multilingualSections, alphabetSettings.duplicateRomanized) {
         AppListModel(appListApps, uiState.folders, privateFolder, privateExpanded, privateApps, recentFolder, workFolder, workExpanded, workApps,
             usageRanking = usageRanking, appList = appListLayout, categories = appCategories, categoryItems = categoryMembers,
-            headphones = categoryHeadphones, minuteOfDay = categoryMinute, dayOfWeek = categoryDay)
+            headphones = categoryHeadphones, minuteOfDay = categoryMinute, dayOfWeek = categoryDay,
+            multilingualSections = alphabetSettings.multilingualSections, duplicateRomanized = alphabetSettings.duplicateRomanized)
     }
     val drawerState = rememberLazyListState()
     val appearance = rememberLauncherAppearance(uiState.textMode, uiState.themedIcons,

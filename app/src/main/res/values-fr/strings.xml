@@ -634,6 +634,10 @@
     <string name="alphabet_top">Position haute</string>
     <string name="alphabet_bottom">Position basse</string>
     <string name="alphabet_free_movement">Déplacement libre</string>
+    <string name="alphabet_native_sections">Sections en écriture d’origine</string>
+    <string name="alphabet_native_sections_summary">Afficher les noms d’applications dans d’autres alphabets sous leurs propres lettres dans l’index A-Z plutôt que sous leurs lettres translittérées</string>
+    <string name="alphabet_duplicate_romanized">Dupliquer dans l’index latin</string>
+    <string name="alphabet_duplicate_romanized_summary">Lister aussi chaque application sous la lettre latine de son nom translittéré, pour la retrouver quelle que soit l’écriture</string>
     <string name="alphabet_automatic_spacing">Automatique · espacement de %1$d dp</string>
     <string name="settings_palette_style">Style de la palette</string>
     <string name="palette_tonal_spot">Tonalité ponctuelle</string>

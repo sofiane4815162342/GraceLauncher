@@ -64,10 +64,13 @@ data class LauncherApp(
     val section: String = sectionForLabel(label)
 }
 
-/** Cyrillic letters that share a glyph with a Latin one anchor one merged section. */
-private val cyrillicHomoglyphs = mapOf(
+/** Cyrillic and Greek letters that share a glyph with a Latin one anchor one merged section. */
+private val latinHomoglyphs = mapOf(
     'А' to 'A', 'В' to 'B', 'Е' to 'E', 'К' to 'K', 'М' to 'M', 'Н' to 'H',
     'О' to 'O', 'Р' to 'P', 'С' to 'C', 'Т' to 'T', 'Х' to 'X',
+    'Α' to 'A', 'Β' to 'B', 'Ε' to 'E', 'Ζ' to 'Z', 'Η' to 'H', 'Ι' to 'I',
+    'Κ' to 'K', 'Μ' to 'M', 'Ν' to 'N', 'Ο' to 'O', 'Ρ' to 'P', 'Τ' to 'T',
+    'Υ' to 'Y', 'Χ' to 'X',
 )
 
 /** The label's first letter in its own script, or null before any other character. */
@@ -120,37 +123,48 @@ private object RomanizedLabels {
 }
 
 /**
- * The section shows a Cyrillic label's first letter as written instead of its
- * transliteration bucket: it keeps its native letter (Я stays Я) or joins the
- * Latin homoglyph's section (К joins K). A homoglyph section is always displayed
- * by its Latin letter only — no duplicate Cyrillic glyph. Every other script
- * keeps the romanized A–Z section, including the search index and
- * within-section order.
+ * The section shows an alphabetic label's first letter as written instead of
+ * its transliteration bucket: it keeps its native letter (Я stays Я, Γ stays Γ)
+ * or joins the Latin homoglyph's section (К joins K, Ρ joins P). A homoglyph
+ * section is always displayed by its Latin letter only — no duplicate glyph.
+ * Han labels keep their pinyin section because a section per ideograph would
+ * not be an index at all; every other script keeps the romanized A–Z section,
+ * including the search index and within-section order.
  */
 fun sectionForLabel(label: String): String {
-    val initial = labelFirstLetter(label)
-    if (initial != null &&
-        Character.UnicodeScript.of(initial.codePointAt(0)) == Character.UnicodeScript.CYRILLIC
-    ) {
-        return cyrillicHomoglyphs[initial[0]]?.toString() ?: initial
+    val initial = labelFirstLetter(label) ?: return sectionForSortKey(appSortKey(label))
+    val native = when (Character.UnicodeScript.of(initial.codePointAt(0))) {
+        Character.UnicodeScript.CYRILLIC -> initial
+        // Greek uppercase keeps its tonos (ά → Ά); sections show the bare letter.
+        Character.UnicodeScript.GREEK ->
+            Normalizer.normalize(initial, Normalizer.Form.NFKD).replace(combiningMarks, "").ifEmpty { initial }
+        else -> return sectionForSortKey(appSortKey(label))
     }
-    return sectionForSortKey(appSortKey(label))
+    return latinHomoglyphs[native[0]]?.toString() ?: native
 }
 
-/** Latin sections first, then Cyrillic in Russian order, other scripts, then '#'. */
+/** Latin sections first, then Cyrillic in Russian order, Greek in Greek order, other scripts, then '#'. */
 internal val SectionOrder: Comparator<String> = compareBy { section: String -> sectionOrderKey(section) }
 
 private val russianSectionOrder: Map<String, Int> =
     russianAlphabet.mapIndexed { index, letter -> letter.uppercaseChar().toString() to index }.toMap()
 
+private const val greekAlphabet = "αβγδεζηθικλμνξοπρστυφχψω"
+
+private val greekSectionOrder: Map<String, Int> =
+    greekAlphabet.mapIndexed { index, letter -> letter.uppercaseChar().toString() to index }.toMap()
+
+// Tiers within the section rail: 0 Latin A–Z, 1 Russian Cyrillic, 2 other
+// Cyrillic by code point, 3 Greek, 4 other scripts, 5 '#'.
 private fun sectionOrderKey(section: String): String = when {
     section.length == 1 && section[0] in 'A'..'Z' -> "0$section"
     section in russianSectionOrder -> "1" + russianSectionOrder.getValue(section).toString().padStart(2, '0')
     section.length == 1 &&
         Character.UnicodeScript.of(section.codePointAt(0)) == Character.UnicodeScript.CYRILLIC ->
         "2" + section.codePointAt(0).toString().padStart(5, '0')
-    section == "#" -> "4"
-    else -> "3$section"
+    section in greekSectionOrder -> "3" + greekSectionOrder.getValue(section).toString().padStart(2, '0')
+    section == "#" -> "5"
+    else -> "4$section"
 }
 
 private fun sectionForSortKey(key: String): String {
@@ -159,6 +173,9 @@ private fun sectionForSortKey(key: String): String {
     return if (Character.isLetter(initial)) String(Character.toChars(initial)) else "#"
 }
 
+/** The pre-multilingual policy: every label lands in its romanized A–Z bucket. */
+internal fun romanizedSection(label: String): String = sectionForSortKey(appSortKey(label))
+
 /** Stable across refreshes and renames, regardless of the device UI language. */
 val LauncherAppOrder: Comparator<LauncherApp> = compareBy<LauncherApp> { it.section == "#" }
     .thenBy(SectionOrder) { it.section }.thenBy { it.sortKey }.thenBy { it.label }.thenBy { it.key }
@@ -166,3 +183,7 @@ val LauncherAppOrder: Comparator<LauncherApp> = compareBy<LauncherApp> { it.sect
 /** The same alphabetical policy for named entries that are not LauncherApps. */
 internal val LauncherLabelOrder: Comparator<String> = compareBy<String> { sectionForLabel(it) == "#" }
     .thenBy(SectionOrder) { sectionForLabel(it) }.thenBy { appSortKey(it) }.thenBy { it }
+
+/** Within-section order for lists already grouped by section, including romanized duplicates. */
+internal val LauncherSortKeyOrder: Comparator<LauncherApp> = compareBy<LauncherApp> { it.sortKey }
+    .thenBy { it.label }.thenBy { it.key }

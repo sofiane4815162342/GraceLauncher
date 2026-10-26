@@ -19,6 +19,10 @@ data class AlphabetAppearance(
     val showOnHome: Boolean? = null,
     val showInAppList: Boolean = true,
     val rightTouchWidth: Int = 36,
+    /** Native-script sections in the drawer index; off restores the romanized-only A–Z. */
+    val multilingualSections: Boolean = true,
+    /** List an app under its romanized letter too; needs multilingualSections. */
+    val duplicateRomanized: Boolean = false,
 ) {
     fun showsOnHome(legacyHideAlphabet: Boolean): Boolean = showOnHome ?: !legacyHideAlphabet
 
@@ -51,6 +55,7 @@ data class AlphabetAppearance(
         put("bottomPercent", value.bottomPercent); put("freeMovement", value.freeMovement)
         put("showOnHome", value.showOnHome ?: JSONObject.NULL); put("showInAppList", value.showInAppList)
         put("rightTouchWidth", value.rightTouchWidth)
+        put("multilingualSections", value.multilingualSections); put("duplicateRomanized", value.duplicateRomanized)
     } }
 
     companion object {
@@ -76,6 +81,8 @@ data class AlphabetAppearance(
                     showOnHome = if (it.isNull("showOnHome")) null else it.optBoolean("showOnHome", true),
                     showInAppList = it.optBoolean("showInAppList", defaults.showInAppList),
                     rightTouchWidth = it.optInt("rightTouchWidth", defaults.rightTouchWidth),
+                    multilingualSections = it.optBoolean("multilingualSections", defaults.multilingualSections),
+                    duplicateRomanized = it.optBoolean("duplicateRomanized", defaults.duplicateRomanized),
                 ).normalized()
             } ?: defaults
         }

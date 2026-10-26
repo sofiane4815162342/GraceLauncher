@@ -1,14 +1,15 @@
 package com.galaxyrio.gracelauncher.ui.drawer
 
 import com.galaxyrio.gracelauncher.data.LauncherApp
-import com.galaxyrio.gracelauncher.data.LauncherAppOrder
 import com.galaxyrio.gracelauncher.data.LauncherFolder
 import com.galaxyrio.gracelauncher.data.AppCategory
 import com.galaxyrio.gracelauncher.data.AppListBlock
 import com.galaxyrio.gracelauncher.data.AppListLayout
 import com.galaxyrio.gracelauncher.data.CategoryIcon
 import com.galaxyrio.gracelauncher.data.CategoryPlacement
+import com.galaxyrio.gracelauncher.data.LauncherSortKeyOrder
 import com.galaxyrio.gracelauncher.data.SectionOrder
+import com.galaxyrio.gracelauncher.data.romanizedSection
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -23,12 +24,10 @@ sealed interface DrawerItem {
         override val key = "header:$section"
     }
 
-    data class App(val app: LauncherApp, override val section: String = app.section) : DrawerItem {
-        override val key = if (section.startsWith("category:")) "$section:app:${app.key}" else app.key
-    }
-    data class Folder(val folder: LauncherFolder, override val section: String = FolderSection) : DrawerItem {
-        override val key = if (section.startsWith("category:")) "$section:folder:${folder.id}" else "folder:${folder.id}"
-    }
+    data class App(val app: LauncherApp, override val section: String = app.section,
+        override val key: String = if (section.startsWith("category:")) "$section:app:${app.key}" else app.key) : DrawerItem
+    data class Folder(val folder: LauncherFolder, override val section: String = FolderSection,
+        override val key: String = if (section.startsWith("category:")) "$section:folder:${folder.id}" else "folder:${folder.id}") : DrawerItem
     data class PrivateApp(val app: LauncherApp) : DrawerItem {
         override val key = app.key
         override val section = FolderSection
@@ -50,14 +49,27 @@ class AppListModel(apps: List<LauncherApp>, folders: List<LauncherFolder> = empt
     usageRanking: Map<String, Long> = emptyMap(),
     appList: AppListLayout = AppListLayout(), categories: List<AppCategory> = emptyList(),
     categoryItems: Map<String, List<LauncherApp>> = emptyMap(), headphones: Boolean = false, minuteOfDay: Int = 0,
-    dayOfWeek: DayOfWeek = LocalDate.now().dayOfWeek) {
+    dayOfWeek: DayOfWeek = LocalDate.now().dayOfWeek,
+    private val multilingualSections: Boolean = true, private val duplicateRomanized: Boolean = false) {
     private val settingsApp = (apps.firstOrNull { it.isLauncherSettings && it.user == null }
         ?: apps.firstOrNull(LauncherApp::isLauncherSettings))
         .takeIf { appList.showGraceLauncher && appList.showGraceSettings }
     private val inlineFolders = folders.filter { it.placement.inAppList && !it.appListAtBottom }.associateBy(LauncherFolder::key)
     // Use exactly the same name/pinyin ordering and alphabet sections as apps.
-    private val grouped = (apps.filterNot { it.key == settingsApp?.key } + inlineFolders.values.map(LauncherFolder::asApp))
-        .sortedWith(LauncherAppOrder).groupBy(LauncherApp::section)
+    private val grouped: Map<String, List<LauncherApp>> =
+        (apps.filterNot { it.key == settingsApp?.key } + inlineFolders.values.map(LauncherFolder::asApp))
+            .flatMap { app -> sectionsFor(app).map { app to it } }
+            .sortedWith(compareBy<Pair<LauncherApp, String>> { it.second == "#" }
+                .thenBy(SectionOrder) { it.second }.thenBy(LauncherSortKeyOrder) { it.first })
+            .groupBy({ it.second }, { it.first })
+
+    /** The app's drawer sections: its own one, plus its romanized letter so either spelling reaches it. */
+    private fun sectionsFor(app: LauncherApp): List<String> {
+        if (!multilingualSections) return listOf(romanizedSection(app.label))
+        val romanized = romanizedSection(app.label)
+        return if (duplicateRomanized && romanized != app.section && romanized != "#")
+            listOf(app.section, romanized) else listOf(app.section)
+    }
     private val appLetters = grouped.keys.filter { it != "#" }.sortedWith(SectionOrder) +
         if ("#" in grouped) listOf("#") else emptyList()
     private val drawerFolders = folders.filter { it.placement.inAppList && it.appListAtBottom }
@@ -79,7 +91,11 @@ class AppListModel(apps: List<LauncherApp>, folders: List<LauncherFolder> = empt
                     val sorted = original.filter(::eligible).sortedByDescending { usageRanking[it.packageName] ?: 0 }.iterator()
                     original.map { if (eligible(it)) sorted.next() else it }.forEach { app ->
                         val folder = inlineFolders[app.key]
-                        add(if (folder == null) DrawerItem.App(app) else DrawerItem.Folder(folder, letter))
+                        // A romanized duplicate shares its app or folder with the native
+                        // section and needs a distinct LazyColumn key of its own.
+                        val suffix = if (multilingualSections && duplicateRomanized && app.section != letter) "@$letter" else ""
+                        add(if (folder == null) DrawerItem.App(app, letter, app.key + suffix)
+                            else DrawerItem.Folder(folder, letter, folder.key + suffix))
                     }
                 }
                 AppListBlock.BottomFolders.key -> {

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The A–Z list now groups Cyrillic app names under their own native letters (Я for Яндекс) instead of transliteration-based sections. Letters that look the same in the Latin and Cyrillic alphabets (К, А, О, …) share one section displayed by its Latin letter only, e.g. Календарь sits under "K", so each app stays in a single predictable place. Transliterated search still works.
+- The A–Z list now groups app names in non-Latin alphabets under their own native letters (Я for Яндекс, Γ for Greek names) instead of transliteration-based sections. Letters that look the same in the Latin and other alphabets (К, А, О, Ρ, …) share one section displayed by its Latin letter only, e.g. Календарь sits under "K", so each app stays in a single predictable place. Chinese names keep their pinyin sections. Transliterated search still works.
 
 ## 1.3.1
 

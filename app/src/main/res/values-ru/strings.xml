@@ -860,6 +860,10 @@
     <string name="alphabet_top">Верхнее положение</string>
     <string name="alphabet_bottom">Нижнее положение</string>
     <string name="alphabet_free_movement">Свободное перемещение</string>
+    <string name="alphabet_native_sections">Родные буквы алфавита</string>
+    <string name="alphabet_native_sections_summary">Показывать названия на других алфавитах под родными буквами в алфавитном списке, а не под буквами транслитерации</string>
+    <string name="alphabet_duplicate_romanized">Дублировать в латинице</string>
+    <string name="alphabet_duplicate_romanized_summary">Показывать приложение также под латинской буквой его транслитерации, чтобы его можно было найти по любому написанию</string>
     <string name="alphabet_automatic_spacing">Автоматически · интервал %1$d dp</string>
     <string name="settings_palette_style">Стиль палитры</string>
     <string name="palette_tonal_spot">Приглушённая палитра</string>

@@ -592,6 +592,10 @@
     <string name="alphabet_top">Posición superior</string>
     <string name="alphabet_bottom">Posición inferior</string>
     <string name="alphabet_free_movement">Movimiento libre</string>
+    <string name="alphabet_native_sections">Secciones en escritura nativa</string>
+    <string name="alphabet_native_sections_summary">Mostrar los nombres de apps en otros alfabetos bajo sus propias letras en el índice A-Z en lugar de sus transliteraciones</string>
+    <string name="alphabet_duplicate_romanized">Duplicar en el índice latino</string>
+    <string name="alphabet_duplicate_romanized_summary">Mostrar cada aplicación también bajo la letra latina de su nombre transliterado, para encontrarla con cualquier grafía</string>
     <string name="alphabet_automatic_spacing">Automático · %1$d dp espaciado</string>
     <string name="grace_button_position_size">Posición y tamaño</string>
     <string name="grace_button_alignment">Alineación</string>

@@ -986,6 +986,10 @@
     <string name="alphabet_top">Upper position</string>
     <string name="alphabet_bottom">Lower position</string>
     <string name="alphabet_free_movement">Free movement</string>
+    <string name="alphabet_native_sections">Native-script sections</string>
+    <string name="alphabet_native_sections_summary">Show app names in other scripts under their own letters in the A–Z index instead of their transliterated ones</string>
+    <string name="alphabet_duplicate_romanized">Duplicate in Latin index</string>
+    <string name="alphabet_duplicate_romanized_summary">Also list each app under the Latin letter of its transliterated name, so either spelling finds it</string>
     <string name="alphabet_automatic_spacing">Automatic · %1$d dp spacing</string>
     <string name="settings_palette_style">Palette style</string>
     <string name="palette_tonal_spot">Tonal spot</string>

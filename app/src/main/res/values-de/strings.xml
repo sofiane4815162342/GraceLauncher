@@ -648,6 +648,10 @@
     <string name="settings_none">Keine</string>
     <string name="favorites_add_app_stack">App-Leiste hinzufügen</string>
     <string name="alphabet_free_movement">Frei bewegen</string>
+    <string name="alphabet_native_sections">Abschnitte in Originalschrift</string>
+    <string name="alphabet_native_sections_summary">App-Namen in anderen Schriften im A-Z-Verzeichnis unter ihren eigenen Buchstaben zeigen statt unter ihren transliterierten</string>
+    <string name="alphabet_duplicate_romanized">Im lateinischen Index wiederholen</string>
+    <string name="alphabet_duplicate_romanized_summary">Jede App zusätzlich unter dem lateinischen Buchstaben ihres transliterierten Namens aufführen, damit beide Schreibweisen sie finden</string>
     <string name="alphabet_automatic_spacing">Automatisch · %1$d dp Abstand</string>
     <string name="settings_palette_style">Farbpaletten-Stil</string>
     <string name="palette_tonal_spot">Farbfleck</string>
