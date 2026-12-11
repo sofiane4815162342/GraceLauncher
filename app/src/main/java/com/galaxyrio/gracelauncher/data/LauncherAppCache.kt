@@ -221,7 +221,7 @@ internal class LauncherAppCache(context: Context) {
         put("originalColor", app.originalIconColor); put("englishLabel", app.englishLabel)
         put("folder", app.folderId); put("stack", app.isAppStack); put("widgetStack", app.isWidgetStack)
         put("userSerial", app.userSerial); put("profileType", profileType(app).name)
-        put("showWorkIndicator", app.showWorkIndicator); put("archived", app.isArchived)
+        put("showWorkIndicator", app.showWorkIndicator); put("archived", app.isArchived); put("suspended", app.isSuspended)
         app.iconDisplay?.let { put("display", it.json()) }
         app.trayShadowDesign?.let { put("trayShadowDesign", it.json()) }
         app.shortcut?.let { shortcut -> put("shortcut", JSONObject().apply {
@@ -253,7 +253,7 @@ internal class LauncherAppCache(context: Context) {
             isWorkProfile = profile?.type == LauncherProfileType.Work,
             isCloneProfile = profile?.type == LauncherProfileType.Clone,
             showWorkIndicator = entry.optBoolean("showWorkIndicator", true),
-            isArchived = entry.optBoolean("archived"))
+            isArchived = entry.optBoolean("archived"), isSuspended = entry.optBoolean("suspended"))
     }
 
     private fun encodeIcon(icon: ImageBitmap?): String = icon?.let {
