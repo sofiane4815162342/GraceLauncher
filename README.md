@@ -23,12 +23,9 @@
   <p>A free and open-source Android launcher with a simple app list, customizable icons and fonts, a clock widget you can design yourself, and no tracking.</p>
 </div>
 
-> [!NOTE]
-> This fork adds a **multilingual app index**: names written in Cyrillic or Greek are filed under the letter they are written with instead of under a transliterated one, so **Я**ндекс sits under **Я** rather than under Y. See [how it works](#multilingual-app-index).
-
 ## Features
 
-- **Find apps quickly** — keep favorites on your home screen, organize apps into folders, and browse an alphabetical app list whose index keeps Cyrillic and Greek letters alongside A–Z.
+- **Find apps quickly** — keep favorites on your home screen, organize apps into folders, and browse an alphabetical app list.
 - **Choose your icon packs and fonts** — combine installed icon packs, set their priority, and import custom fonts for the launcher and clock.
 - **Icon Designer** — redesign every app icon individually using an icon pack or a custom image, with control over shape, colors, size, and position.
 - **Clock Widget** — design your own home screen clock widget with custom layouts, fonts, weight, size, spacing, and shadows.
@@ -44,20 +41,20 @@ Weather data is provided through [Breezy Weather](https://github.com/breezy-weat
 
 ### Multilingual app index
 
-The index of the app list files each app under the first letter of its name. For names written in Cyrillic or Greek that is the letter you see, not the first letter of a transliteration: **Я**ндекс sits under **Я**, **Г**осуслуги under **Г** and **Φ**ωτογραφίες under **Φ**. You look for an app where its name starts instead of transliterating it in your head. Before, those three were filed under Y, G and P.
+This fork adds a multilingual app index. The index of the app list files each app under the first letter of its name. For names written in Cyrillic or Greek that is the letter you see, not the first letter of a transliteration, so you look for an app where its name starts instead of transliterating it in your head.
 
-| Name | Section | Why |
-| --- | --- | --- |
-| Яндекс | **Я** | Keeps its Cyrillic letter |
-| Φωτογραφίες | **Φ** | Keeps its Greek letter |
-| Календарь | **K** | Cyrillic **К** looks like Latin **K**, so both share one section |
-| Сбербанк | **C** | Cyrillic **С** looks like Latin **C** |
-| Ρολόι | **P** | Greek **Ρ** looks like Latin **P** |
-| 微信 | **W** | Names in other scripts stay in the romanized A–Z; Chinese names use pinyin |
+| Name | Before | Now | Why |
+| --- | --- | --- | --- |
+| Яндекс | Y | **Я** | Keeps its Cyrillic letter |
+| Φωτογραφίες | P | **Φ** | Keeps its Greek letter |
+| Календарь | K | **K** | Cyrillic **К** looks like Latin **K**, so both share one section |
+| Сбербанк | S | **C** | Cyrillic **С** looks like Latin **C** |
+| Ρολόι | R | **P** | Greek **Ρ** looks like Latin **P** |
+| 微信 | W | **W** | Names in other scripts stay in the romanized A–Z; Chinese names use pinyin |
 
 The index runs A–Z first, then the Cyrillic letters in Russian alphabet order (other Cyrillic letters such as **І** and **Ї** follow), then the Greek letters in Greek order. A shared section is shown by its Latin letter only, so no letter is listed twice and, by default, each app has exactly one place in the list. Search accepts both spellings: `янд` and `yand` find the same app.
 
-| Cyrillic letters after A–Z | Latin and Cyrillic names share **K** |
+| Section **Я** | Shared section **K** |
 | --- | --- |
 | <a href="docs/images/multilingual-index-native.png"><img src="docs/images/multilingual-index-native.png" alt="App list scrolled to the Cyrillic letter Я: seven Yandex apps, a Я indicator bubble and a letter rail that ends with Б, Г, Д, З, Ч, Ш, Я" width="380"></a> | <a href="docs/images/multilingual-index-shared-k.png"><img src="docs/images/multilingual-index-shared-k.png" alt="App list scrolled to K: Календарь, Кинопоиск, Kiwi Browser and Контакты sit in one section" width="380"></a> |
 
