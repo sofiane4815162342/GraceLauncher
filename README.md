@@ -1,6 +1,6 @@
 # Grace Launcher
 
-Fork of [Galaxy-rio/GraceLauncher](https://github.com/Galaxy-rio/GraceLauncher). The `feature/multilingual-app-index` branch adds the feature described below; everything else is the original launcher.
+Fork of [Galaxy-rio/GraceLauncher](https://github.com/Galaxy-rio/GraceLauncher). The `feature/multilingual-app-index` branch adds the features described below; everything else is the original launcher.
 
 ## Multilingual app index
 
@@ -27,3 +27,9 @@ Two switches under *Settings → Appearance → A-Z list* control this:
 
 - **Native-script sections** (on by default) — turn it off to file every name by its transliteration again.
 - **Duplicate in Latin index** (off by default) — also list an app under the Latin letter of its transliterated name, so Яндекс appears under both **Я** and **Y**.
+
+## Suspended apps
+
+Android can suspend an installed app without uninstalling it; Hail does this in its Suspend mode through Shizuku. Grace now shows that state. A suspended app stays in the app list, in folders, in search and among the home screen favorites, but its icon turns black-and-white and is dimmed. A themed icon has no colour to lose, so it is only dimmed. The normal icon returns by itself as soon as the app is resumed.
+
+Before, the launcher ignored this state, so a frozen app looked exactly like a running one.
