@@ -478,6 +478,9 @@ class AppRepository(context: Context, private val iconPacks: IconPackRepository 
                 val info = activity.applicationInfo
                 // Archive state is per package and only exists on API 35+.
                 val archived = Build.VERSION.SDK_INT >= 35 && info.isArchived
+                // Suspension is part of the flags the snapshot signature already carries, so a
+                // suspended or resumed package rebuilds its entry instead of reusing the old one.
+                val suspended = info.flags and ApplicationInfo.FLAG_SUSPENDED != 0
                 val revision = sourceRevisions?.get(component.packageName)
                     ?: synchronized(invalidations) { packageRevisions[profile.user to component.packageName] ?: 0L }
                 val installedAt = runCatching { activity.firstInstallTime }.getOrDefault(packageInfo?.firstInstallTime ?: 0L)
@@ -500,7 +503,7 @@ class AppRepository(context: Context, private val iconPacks: IconPackRepository 
                         isWorkProfile = profile.type == LauncherProfileType.Work,
                         isCloneProfile = profile.type == LauncherProfileType.Clone,
                         firstInstallTime = installedAt, isLauncherSettings = component.packageName == context.packageName,
-                        isArchived = archived,
+                        isArchived = archived, isSuspended = suspended,
                         englishLabel = activityInfo?.let(englishLabels::label), iconSourceRevision = signature,
                         profileIconSource = source, icon = source?.layers()?.original?.asImageBitmap() ?: app.icon)
                     }.also { app ->

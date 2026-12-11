@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.clip
@@ -131,15 +132,23 @@ internal fun IconBadge(app: LauncherApp, badgeSize: Dp, modifier: Modifier = Mod
     }
 }
 
+/** A suspended app keeps its icon in place, drained of colour and dimmed. */
+internal val SuspendedIconAlpha = 0.55f
+private val SuspendedIconFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+
 @Composable
 fun AppIcon(app: LauncherApp, modifier: Modifier = Modifier, size: Dp = 38.dp, applyDisplaySize: Boolean = true,
-    display: IconDisplaySettings = IconDisplaySettings(), notificationCount: Int = 0) {
+    display: IconDisplaySettings = IconDisplaySettings(), notificationCount: Int = 0, showSuspended: Boolean = true) {
     val appearance = LocalLauncherAppearance.current
     val displaySize = size * if (applyDisplaySize) appearance.iconSize / 100f else 1f
     val style = display.style
     val iconModifier = if (app.folderId == null) modifier.launcherAnimationTarget(
         listOf(app.componentName), user = app.user ?: Process.myUserHandle()) else modifier
     val showBadge = app.showsProfileBadge
+    val suspended = app.isSuspended && showSuspended
+    // Editors that change the artwork show it undimmed; every other surface mirrors the list.
+    // graphicsLayer instead of alpha(): a tray shadow may draw outside these bounds.
+    val suspendedModifier = if (suspended) Modifier.graphicsLayer { alpha = SuspendedIconAlpha } else Modifier
     Box(iconModifier.size(displaySize)) {
         when {
             style == IconDisplayStyle.Hidden -> Unit
@@ -147,7 +156,7 @@ fun AppIcon(app: LauncherApp, modifier: Modifier = Modifier, size: Dp = 38.dp, a
                 val dotSize = (display.dotSize * if (applyDisplaySize) appearance.iconSize / 100f else 1f).dp
                 // Decorative only; rows keep their own label semantics.
                 val dotColor = Color(display.color.resolve(MaterialTheme.colorScheme.primary.toArgb(), app.originalIconColor,
-                    colorScheme = MaterialTheme.colorScheme))
+                    colorScheme = MaterialTheme.colorScheme)).let { if (suspended) it.copy(alpha = it.alpha * SuspendedIconAlpha) else it }
                 Box(Modifier.align(Alignment.Center).size(dotSize)) {
                     Box(Modifier.fillMaxSize().background(dotColor, display.dotOutlineShape()))
                     if (showBadge) IconBadge(app, (dotSize * 0.55f).coerceAtLeast(9.dp), Modifier.align(Alignment.BottomEnd))
@@ -155,7 +164,7 @@ fun AppIcon(app: LauncherApp, modifier: Modifier = Modifier, size: Dp = 38.dp, a
                 }
             }
             appearance.themedIcons && app.monochromeIcon != null -> {
-                Box(Modifier.size(displaySize).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                Box(suspendedModifier.size(displaySize).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                     Image(
                         bitmap = app.monochromeIcon,
                         contentDescription = null,
@@ -166,7 +175,8 @@ fun AppIcon(app: LauncherApp, modifier: Modifier = Modifier, size: Dp = 38.dp, a
                 }
             }
             app.icon != null -> {
-                Image(bitmap = app.icon, contentDescription = null, modifier = Modifier.size(displaySize).iconTrayShadow(app.trayShadowDesign))
+                Image(bitmap = app.icon, contentDescription = null, colorFilter = if (suspended) SuspendedIconFilter else null,
+                    modifier = suspendedModifier.size(displaySize).iconTrayShadow(app.trayShadowDesign))
             }
             app.folderId != null -> {
                 FolderIcon(Modifier, displaySize, when (app.folderId) {
@@ -179,7 +189,7 @@ fun AppIcon(app: LauncherApp, modifier: Modifier = Modifier, size: Dp = 38.dp, a
             else -> {
                 val color = remember(app.key) { fallbackIconColor(app.key) }
                 Box(
-                    modifier = Modifier.size(displaySize).background(color, CircleShape),
+                    modifier = suspendedModifier.size(displaySize).background(color, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     WithoutFontShadow {

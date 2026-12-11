@@ -36,7 +36,7 @@ class LauncherReloadTest {
     private fun app() = LauncherApp(component, "Renamed", icon(Color.RED),
         monochromeIcon = icon(Color.WHITE), originalLabel = "Original", iconPackPackage = "test.pack",
         themeIconPackPackage = "test.theme", monochromeScale = 1.2f, isSystemApp = true, isAdaptiveIcon = true,
-        firstInstallTime = 123L, englishLabel = "English", originalIconColor = Color.BLUE,
+        firstInstallTime = 123L, englishLabel = "English", originalIconColor = Color.BLUE, isSuspended = true,
         iconDisplay = IconDisplaySettings(style = IconDisplayStyle.Dot, dotSize = 16))
 
     @After fun cleanUp() { directory.deleteRecursively() }
@@ -51,6 +51,7 @@ class LauncherReloadTest {
         val restored = requireNotNull(LauncherAppCache(context).load("key", priorityKeys = priorityKeys))
         assertEquals(rows.map { it.key }, restored.map { it.key })
         assertEquals(app.copy(icon = null, monochromeIcon = null), restored[0].copy(icon = null, monochromeIcon = null))
+        assertTrue(restored[0].isSuspended)
         assertEquals(Color.RED, restored[0].icon!!.asAndroidBitmap().getPixel(16, 16))
         assertEquals(Color.WHITE, restored[0].monochromeIcon!!.asAndroidBitmap().getPixel(16, 16))
         assertEquals(Color.GREEN, restored[1].shortcut!!.icon!!.asAndroidBitmap().getPixel(16, 16))

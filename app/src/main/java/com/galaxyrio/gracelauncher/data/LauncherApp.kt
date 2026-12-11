@@ -52,6 +52,8 @@ data class LauncherApp(
     val isWidgetStack: Boolean = false,
     /** System archive state (API 35+). Archived apps stay out of every list but remain searchable. */
     val isArchived: Boolean = false,
+    /** System suspension state (Hail, paused apps, `pm suspend`). The app keeps its place with a greyed-out icon. */
+    val isSuspended: Boolean = false,
     /** Draw outside the artwork bounds, at the size of the launcher slot. */
     val trayShadowDesign: IconDesign? = null,
 ) {

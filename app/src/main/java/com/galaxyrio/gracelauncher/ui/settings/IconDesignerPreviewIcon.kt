@@ -138,7 +138,7 @@ internal fun DesignerPreviewIcon(app: LauncherApp, layers: IconLayers?, design: 
                     themeColors.first, themeColors.second, appColors, colorScheme = colorScheme)
                 canvas.restoreToCount(checkpoint)
             }
-        } else AppIcon(app, size = size, applyDisplaySize = false)
+        } else AppIcon(app, size = size, applyDisplaySize = false, showSuspended = false)
     }
 }
 
