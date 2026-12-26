@@ -104,6 +104,8 @@ class AlphabetSettingsTest {
         scrollTo("alphabet_color")
         compose.onNodeWithTag("alphabet_color").performClick()
         compose.onNodeWithTag("alphabet_preview").assertIsDisplayed()
+        // The letter colour follows the wallpaper font colour until a fixed one is chosen.
+        compose.onNodeWithTag("icon_designer_color_source:Fixed", useUnmergedTree = true).performScrollTo().performClick()
         compose.onNodeWithTag("icon_designer_hex").performScrollTo().performTextReplacement("34ABCD")
         compose.onNodeWithTag("settings_back").performClick()
         compose.onNodeWithTag("alphabet_color").assertIsDisplayed()
