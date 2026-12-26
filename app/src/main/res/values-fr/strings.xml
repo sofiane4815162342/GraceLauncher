@@ -840,6 +840,7 @@
     <string name="category_dynamic_rule">Règle dynamique</string>
     <string name="category_rule_notifications">Applications avec des notifications</string>
     <string name="category_rule_frequent">Les plus utilisées</string>
+    <string name="category_rule_recent">Utilisées récemment</string>
     <string name="category_icon">icône</string>
     <string name="category_placement">Montrer dans</string>
     <string name="category_home">Page d\'acceuil</string>
@@ -848,6 +849,7 @@
     <string name="category_notification_normal">Normal</string>
     <string name="category_notification_high">Haute</string>
     <string name="category_app_count">Nombre d\'applications : %1$d</string>
+    <string name="category_rule_recent_hint">Les applications déjà présentes sur l\'écran d\'accueil sont ignorées.</string>
     <string name="category_icon_music">Note de musique</string>
     <string name="category_icon_keep">Garder</string>
     <string name="category_icon_notifications">Notifications non-lues</string>

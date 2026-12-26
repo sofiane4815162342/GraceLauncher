@@ -54,21 +54,25 @@ data class UsageSnapshot(
     val rankedAt: Long = 0,
     /** Latest seven-local-day opening counts; independent of the saved drawer ordering. */
     val openCounts: Map<String, Long> = emptyMap(),
+    /** Most recent foreground time per package over the same seven days; read from the system, never stored. */
+    val lastUsed: Map<String, Long> = emptyMap(),
 ) {
     val totalDay: Long = day.values.sum()
 }
 
-internal data class UsageReadPlan(val labels: Boolean, val opens: Boolean, val ranking: Boolean)
+internal data class UsageReadPlan(val labels: Boolean, val opens: Boolean, val ranking: Boolean,
+    val recency: Boolean = false)
 
 /** Category counts still require Digital Wellbeing, independently of labels and drawer sorting. */
 internal fun usageReadPlan(settings: DigitalWellbeingSettings, needOpenCounts: Boolean, forceRanking: Boolean,
-    rankedAt: Long, now: Long, zone: ZoneId): UsageReadPlan {
+    rankedAt: Long, now: Long, zone: ZoneId, needRecency: Boolean = false): UsageReadPlan {
     val ranking = settings.enabled && (forceRanking ||
         (settings.sortApps && usageRefreshDue(rankedAt, now, settings.refresh, zone)))
     return UsageReadPlan(
         labels = settings.enabled && settings.showUsage && settings.display.isNotEmpty(),
         opens = settings.enabled && (needOpenCounts || settings.sortApps || ranking),
         ranking = ranking,
+        recency = settings.enabled && needRecency,
     )
 }
 

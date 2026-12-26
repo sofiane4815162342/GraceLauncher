@@ -82,6 +82,17 @@ class DigitalWellbeingTest {
             usageReadPlan(settings.copy(showUsage = true), needOpenCounts = false, forceRanking = false,
                 rankedAt = 0, now = now, zone = zone))
     }
+    @Test fun recencyIsReadOnlyWhenACategoryNeedsItAndDigitalWellbeingIsOn() {
+        val now = time("2026-10-25T16:00:00Z")
+        val settings = DigitalWellbeingSettings(enabled = true, showUsage = false, sortApps = false, refresh = UsageRefresh.Never)
+        assertEquals(UsageReadPlan(labels = false, opens = false, ranking = false),
+            usageReadPlan(settings, needOpenCounts = false, forceRanking = false, rankedAt = now, now = now, zone = zone))
+        assertEquals(UsageReadPlan(labels = false, opens = false, ranking = false, recency = true),
+            usageReadPlan(settings, needOpenCounts = false, forceRanking = false, rankedAt = now, now = now, zone = zone, needRecency = true))
+        assertEquals(UsageReadPlan(labels = false, opens = false, ranking = false),
+            usageReadPlan(DigitalWellbeingSettings(), needOpenCounts = false, forceRanking = true,
+                rankedAt = 0, now = now, zone = zone, needRecency = true))
+    }
     @Test fun midnightSessionsAreClippedAndUnfinishedSessionsEndAtQueryTime() {
         val usage = ForegroundUsage(100, 200)
         usage.resume("one", "Activity", 50)

@@ -39,6 +39,11 @@ class AppCategoryTest {
         assertEquals(CategoryIcon.None, favorite.normalized().icon)
     }
 
+    @Test fun recentlyUsedRuleSharesTheUsageRequirementsOfFrequentApps() {
+        assertEquals(setOf(CategoryDynamicRule.FrequentlyOpened, CategoryDynamicRule.RecentlyUsed),
+            CategoryDynamicRule.entries.filter { it.usesUsageStats }.toSet())
+    }
+
     @Test fun conditionsUseExclusiveEndAndSupportMidnight() {
         val day = DayOfWeek.MONDAY
         assertTrue(AppCategory("a").isVisible(false, 0, day))

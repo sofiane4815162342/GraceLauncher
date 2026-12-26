@@ -1158,6 +1158,7 @@
     <string name="category_dynamic_rule">动态选择条件</string>
     <string name="category_rule_notifications">有通知的应用</string>
     <string name="category_rule_frequent">最常打开的应用</string>
+    <string name="category_rule_recent">最近使用</string>
     <string name="category_icon">图标</string>
     <string name="category_placement">显示位置</string>
     <string name="category_home">主页</string>
@@ -1166,6 +1167,7 @@
     <string name="category_notification_normal">普通</string>
     <string name="category_notification_high">高</string>
     <string name="category_app_count">应用数量：%1$d</string>
+    <string name="category_rule_recent_hint">主页上已有的应用不会重复显示。</string>
     <string name="category_icon_music">音符</string>
     <string name="category_icon_keep">图钉</string>
     <string name="category_icon_notifications">未读通知</string>

@@ -333,8 +333,9 @@ internal fun CategoryItemsEditor(category: AppCategory, uiState: LauncherUiState
     }
     val dynamic = category.inclusion == CategoryInclusion.Dynamic
     val openDigitalWellbeing = LocalOpenDigitalWellbeing.current
-    val needsWellbeing = dynamic && category.dynamicRule == CategoryDynamicRule.FrequentlyOpened && !uiState.settings.digitalWellbeing.enabled
-    val needsUsageAccess = dynamic && category.dynamicRule == CategoryDynamicRule.FrequentlyOpened && !needsWellbeing && !uiState.usage.hasAccess
+    val usageRule = dynamic && category.dynamicRule.usesUsageStats
+    val needsWellbeing = usageRule && !uiState.settings.digitalWellbeing.enabled
+    val needsUsageAccess = usageRule && !needsWellbeing && !uiState.usage.hasAccess
     val needsNotifications = dynamic && category.dynamicRule == CategoryDynamicRule.Notifications && !uiState.media.hasAccess
     ItemSelectionScreen(categoryLabel(category), "category_editor",
         selected = (if (dynamic) uiState.categoryItems(category) else category.itemKeys).map { key ->

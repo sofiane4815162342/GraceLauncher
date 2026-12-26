@@ -42,7 +42,7 @@ internal class UsageRepository private constructor(private val context: Context)
     }.getOrDefault(false)
 
     suspend fun refresh(settings: DigitalWellbeingSettings, forceRanking: Boolean = false,
-        needOpenCounts: Boolean = false): UsageSnapshot = withContext(Dispatchers.IO) {
+        needOpenCounts: Boolean = false, needRecency: Boolean = false): UsageSnapshot = withContext(Dispatchers.IO) {
         mutex.withLock {
             val access = hasAccess()
             // Dynamic categories never collect or expose usage data while Digital Wellbeing is off.
@@ -64,15 +64,17 @@ internal class UsageRepository private constructor(private val context: Context)
             val zone = ZoneId.systemDefault()
             val today = LocalDate.now(zone)
             val key = "$today/$zone"
-            val plan = usageReadPlan(settings, needOpenCounts, forceRanking, cached.rankedAt, now, zone)
+            val plan = usageReadPlan(settings, needOpenCounts, forceRanking, cached.rankedAt, now, zone, needRecency)
             val rankDue = plan.ranking
             val needsLabels = plan.labels
-            if (!needsLabels && !plan.opens) return@withLock cached
+            if (!needsLabels && !plan.opens && !plan.recency) return@withLock cached
             val sameDay = historyKey == key && now >= cached.updatedAt
-            if (!forceRanking && cached.failed && attemptKey == key && elapsed - lastAttempt in 0 until 60_000) return@withLock cached
-            if (!forceRanking && attemptKey == key && elapsed - lastAttempt in 0 until 60_000 &&
-                (!needsLabels || (sameDay && settings.display.all { it in loadedDisplays })) &&
-                (!plan.opens || openCountsLoaded) && !rankDue) return@withLock cached
+            val recentAttempt = attemptKey == key && elapsed - lastAttempt in 0 until 60_000
+            val labelsSettled = recentAttempt && sameDay && settings.display.all { it in loadedDisplays }
+            if (!forceRanking && cached.failed && recentAttempt) return@withLock cached
+            // Recency is read on every return; the rest repeats at most once a minute after a complete read.
+            if (!forceRanking && recentAttempt && (!needsLabels || labelsSettled) &&
+                (!plan.opens || openCountsLoaded) && !rankDue && !plan.recency) return@withLock cached
             lastAttempt = elapsed
             attemptKey = key
             try {
@@ -84,7 +86,10 @@ internal class UsageRepository private constructor(private val context: Context)
                     openCountsLoaded = true
                 }
                 val start = today.atStartOfDay(zone).toInstant().toEpochMilli()
-                val day = if (needsLabels) readDay(start, now) else cached.day
+                val labelsDue = needsLabels && (!labelsSettled || forceRanking)
+                val day = if (labelsDue) readDay(start, now) else cached.day
+                val lastUsed = if (plan.recency) readLastUsed(today.minusDays(6).atStartOfDay(zone).toInstant().toEpochMilli(), now)
+                    else emptyMap()
                 // Historical daily buckets are queried only once per date/time-zone,
                 // or when enabling an additional range/manual refresh. Today uses events.
                 if (needsLabels && (!sameDay || forceRanking || !settings.display.all { it in loadedDisplays })) {
@@ -104,10 +109,10 @@ internal class UsageRepository private constructor(private val context: Context)
                 val rankedAt = if (rankDue) now else cached.rankedAt
                 // A manual refresh is successful only if its snapshot is durable (including Never).
                 if (rankDue) saveRanking(rank, rankedAt)
-                cached = UsageSnapshot(hasAccess = true, updatedAt = if (needsLabels) now else cached.updatedAt, day = day,
-                    week = if (needsLabels) plus(weekHistory, day) else cached.week,
-                    month = if (needsLabels) plus(monthHistory, day) else cached.month,
-                    ranking = rank, rankedAt = rankedAt, openCounts = openCounts)
+                cached = UsageSnapshot(hasAccess = true, updatedAt = if (labelsDue) now else cached.updatedAt, day = day,
+                    week = if (labelsDue) plus(weekHistory, day) else cached.week,
+                    month = if (labelsDue) plus(monthHistory, day) else cached.month,
+                    ranking = rank, rankedAt = rankedAt, openCounts = openCounts, lastUsed = lastUsed)
             } catch (_: Exception) {
                 cached = cached.copy(hasAccess = hasAccess(), failed = true)
                 if (!cached.hasAccess) {
@@ -135,6 +140,15 @@ internal class UsageRepository private constructor(private val context: Context)
             }
         }
         return usage.finish()
+    }
+
+    /** The system's latest foreground time per package over the opening-count window. */
+    private fun readLastUsed(from: Long, end: Long): Map<String, Long> {
+        val buckets = manager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, from, end) ?: error("Usage data unavailable")
+        val result = mutableMapOf<String, Long>()
+        buckets.forEach { if (it.packageName != context.packageName && it.lastTimeUsed >= from)
+            result[it.packageName] = maxOf(result[it.packageName] ?: 0L, it.lastTimeUsed) }
+        return result
     }
 
     private fun plus(a: Map<String, Long>, b: Map<String, Long>) = (a.keys + b.keys).associateWith { (a[it] ?: 0) + (b[it] ?: 0) }

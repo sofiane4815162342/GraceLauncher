@@ -11,6 +11,7 @@ import com.galaxyrio.gracelauncher.ui.LauncherUiState
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.DayOfWeek
 
 @RunWith(AndroidJUnit4::class)
 class CategoryMembershipTest {
@@ -35,7 +36,8 @@ class CategoryMembershipTest {
         val state = LauncherUiState(apps = entries, isLoadingApps = false, folders = listOf(folder),
             hiddenAppKeys = setOf(hidden.key),
             settings = LauncherSettings(digitalWellbeing = DigitalWellbeingSettings(enabled = true)),
-            usage = UsageSnapshot(hasAccess = true, openCounts = entries.associate { it.packageName to 10L }),
+            usage = UsageSnapshot(hasAccess = true, openCounts = entries.associate { it.packageName to 10L },
+                lastUsed = entries.associate { it.packageName to 10L }),
             categoryNotifications = entries.associate { notificationId(it) to setOf(CategoryNotificationLevel.High) })
 
         CategoryDynamicRule.entries.forEach { rule ->
@@ -133,5 +135,46 @@ class CategoryMembershipTest {
         assertEquals(expected, state.recentlyInstalledApps.map { it.key })
         assertEquals(listOf(installed.first().key), state.copy(apps = listOf(installed.first()))
             .categoryItems(category(CategoryDynamicRule.RecentlyInstalled))) // No age cutoff or padding.
+    }
+
+    @Test fun recentInstallationsHonourTheCategoryLimit() {
+        val installed = (1..10).map { app("app$it", "App $it", installedAt = it.toLong()) }
+        val state = LauncherUiState(apps = installed.reversed(), isLoadingApps = false)
+        val rule = category(CategoryDynamicRule.RecentlyInstalled)
+        assertEquals(8, state.categoryItems(rule).size) // Existing categories keep their eight.
+        assertEquals(installed.takeLast(3).reversed().map { it.key }, state.categoryItems(rule.copy(appLimit = 3)))
+    }
+
+    @Test fun recentlyUsedFollowsTheLatestForegroundTimeAndLeavesOutWhatTheHomeScreenAlreadyShows() {
+        val alpha = app("alpha", "Alpha"); val beta = app("beta", "Beta"); val gamma = app("gamma", "Gamma")
+        val delta = app("delta", "Delta"); val epsilon = app("epsilon", "Epsilon"); val zeta = app("zeta", "Zeta")
+        val eta = app("eta", "Eta"); val unused = app("unused", "Unused")
+        val work = app("work").copy(label = "Work", user = workUser, userSerial = 10, isWorkProfile = true)
+        val rule = category(CategoryDynamicRule.RecentlyUsed).copy(placement = CategoryPlacement.Home)
+        val favorites = AppCategory.defaults(listOf(beta.key)).first()
+        val tools = LauncherFolder("tools", "Tools", listOf(gamma.key), FolderPlacement.Favorites)
+        val pinned = AppCategory("pinned-custom", itemKeys = listOf(delta.key), placement = CategoryPlacement.Home)
+        val state = LauncherUiState(apps = listOf(unused, work, alpha, beta, gamma, delta, epsilon, zeta, eta), isLoadingApps = false,
+            settings = LauncherSettings(appCategories = listOf(favorites, rule, pinned),
+                homeLayout = HomeLayout(homeOrder = listOf(rule.key, favorites.key, pinned.key, tools.key)),
+                digitalWellbeing = DigitalWellbeingSettings(enabled = true, sortApps = false, refresh = UsageRefresh.Never)),
+            folders = listOf(tools),
+            usage = UsageSnapshot(hasAccess = true, lastUsed = mapOf(
+                alpha.packageName to 10L, beta.packageName to 60L, gamma.packageName to 50L, delta.packageName to 40L,
+                epsilon.packageName to 20L, zeta.packageName to 30L, eta.packageName to 5L, work.packageName to 70L)))
+
+        assertTrue(state.needsCategoryRecency)
+        assertFalse(state.needsCategoryOpenCounts)
+        // beta is a favorite, gamma sits in a home folder and delta in another home category; work is another profile.
+        assertEquals(listOf(zeta.key, epsilon.key, alpha.key, eta.key), state.categoryItems(rule))
+        assertEquals(listOf(zeta.key, epsilon.key), state.categoryItems(rule.copy(appLimit = 2)))
+        assertTrue(state.copy(usage = state.usage.copy(hasAccess = false)).categoryItems(rule).isEmpty())
+        assertTrue(state.copy(settings = state.settings.copy(digitalWellbeing =
+            state.settings.digitalWellbeing.copy(enabled = false))).categoryItems(rule).isEmpty())
+        // A favorite placed below the category keeps its own row instead of being swallowed by recency.
+        val content = state.visibleHomeContent(headphones = false, minuteOfDay = 600, dayOfWeek = DayOfWeek.MONDAY)
+        assertEquals(rule.key, content.owners[zeta.key])
+        assertEquals(favorites.key, content.owners[beta.key])
+        assertEquals(1, content.items.count { it.key == beta.key })
     }
 }

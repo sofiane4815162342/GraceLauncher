@@ -1022,6 +1022,7 @@
     <string name="category_dynamic_rule">Правила динамического выбора</string>
     <string name="category_rule_notifications">Приложения с уведомлениями</string>
     <string name="category_rule_frequent">Часто запускаемые</string>
+    <string name="category_rule_recent">Недавно используемые</string>
     <string name="category_icon">Иконка</string>
     <string name="category_placement">Где показывать</string>
     <string name="category_home">Главный экран</string>
@@ -1030,6 +1031,7 @@
     <string name="category_notification_normal">Нормальный</string>
     <string name="category_notification_high">Высокий</string>
     <string name="category_app_count">Количество приложений: %1$d</string>
+    <string name="category_rule_recent_hint">Приложения, которые уже есть на главном экране, не повторяются.</string>
     <string name="category_icon_music">Музыка</string>
     <string name="category_icon_keep">Закрепленное</string>
     <string name="category_icon_notifications">Непрочитанные уведомления</string>

@@ -1059,6 +1059,7 @@
     <string name="category_dynamic_rule">自動選択のルール</string>
     <string name="category_rule_notifications">通知のあるアプリ</string>
     <string name="category_rule_frequent">よく開くアプリ</string>
+    <string name="category_rule_recent">最近使ったアプリ</string>
     <string name="category_icon">アイコン</string>
     <string name="category_placement">表示先</string>
     <string name="category_home">ホーム画面</string>
@@ -1067,6 +1068,7 @@
     <string name="category_notification_normal">通常</string>
     <string name="category_notification_high">高</string>
     <string name="category_app_count">アプリ数：%1$d</string>
+    <string name="category_rule_recent_hint">すでにホーム画面にあるアプリは表示されません。</string>
     <string name="category_icon_music">音符</string>
     <string name="category_icon_keep">ピン留め</string>
     <string name="category_icon_notifications">未読の通知</string>

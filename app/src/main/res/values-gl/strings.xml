@@ -840,6 +840,7 @@
     <string name="category_dynamic_rule">Regra dinámica</string>
     <string name="category_rule_notifications">Aplicacións con notificacións</string>
     <string name="category_rule_frequent">Aberta con máis frecuencia</string>
+    <string name="category_rule_recent">Usadas recentemente</string>
     <string name="category_icon">Icona</string>
     <string name="category_placement">Amosar en</string>
     <string name="category_home">Pantalla de inicio</string>
@@ -848,6 +849,7 @@
     <string name="category_notification_normal">Normal</string>
     <string name="category_notification_high">Alto</string>
     <string name="category_app_count">Número de aplicacións: %1$d</string>
+    <string name="category_rule_recent_hint">As aplicacións que xa están na pantalla de inicio omítense.</string>
     <string name="category_icon_music">Nota musical</string>
     <string name="category_icon_keep">Manter</string>
     <string name="category_icon_notifications">Notificacións sen ler</string>

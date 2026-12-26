@@ -131,10 +131,10 @@ enum class ScheduleStatus {
     Error,
 }
 
-private fun recentInstallations(apps: List<LauncherApp>): List<LauncherApp> = apps.asSequence()
+private fun recentInstallations(apps: List<LauncherApp>, limit: Int = 8): List<LauncherApp> = apps.asSequence()
         .filter { it.shortcut == null && it.folderId == null && !it.isPrivateSpace && !it.isLauncherSettings && !it.isArchived }
         .sortedWith(compareByDescending<LauncherApp> { it.firstInstallTime }.then(LauncherAppOrder))
-        .distinctBy { it.userSerial to it.packageName }.take(8).toList()
+        .distinctBy { it.userSerial to it.packageName }.take(limit).toList()
 
 data class LauncherUiState(
     val apps: List<LauncherApp> = emptyList(),
@@ -346,6 +346,11 @@ data class LauncherUiState(
         it.inclusion == CategoryInclusion.Dynamic && it.dynamicRule == CategoryDynamicRule.FrequentlyOpened
     }
 
+    /** Recency is read from the system on every return to the launcher. */
+    val needsCategoryRecency: Boolean get() = appCategories.any {
+        it.inclusion == CategoryInclusion.Dynamic && it.dynamicRule == CategoryDynamicRule.RecentlyUsed
+    }
+
     /** Membership does not depend on placement or display conditions; editors show the same live result. */
     fun categoryItems(category: AppCategory): List<String> {
         if (isLoadingSettings || settingsLoadFailed) return emptyList()
@@ -360,12 +365,31 @@ data class LauncherUiState(
                 categoryNotifications[NotificationAppId(app.packageName, app.user ?: android.os.Process.myUserHandle())]
                     .orEmpty().any { it in category.notificationLevels }
             }.sortedWith(LauncherAppOrder)
-            CategoryDynamicRule.RecentlyInstalled -> recentInstallations(candidates)
+            CategoryDynamicRule.RecentlyInstalled -> recentInstallations(candidates, category.appLimit)
             CategoryDynamicRule.FrequentlyOpened -> if (!settings.digitalWellbeing.enabled || !usage.hasAccess) emptyList() else
                 candidates.filter { it.user == null && (usage.openCounts[it.packageName] ?: 0) > 0 }
                     .sortedWith(compareByDescending<LauncherApp> { usage.openCounts[it.packageName] ?: 0 }.then(LauncherAppOrder))
                     .distinctBy { it.packageName }.take(category.appLimit)
+            CategoryDynamicRule.RecentlyUsed -> if (!settings.digitalWellbeing.enabled || !usage.hasAccess) emptyList() else {
+                // Recency must not pull an app out of a row the user placed below this category.
+                val shown = homeShownKeys(category)
+                candidates.filter { it.user == null && it.key !in shown && (usage.lastUsed[it.packageName] ?: 0L) > 0L }
+                    .sortedWith(compareByDescending<LauncherApp> { usage.lastUsed[it.packageName] ?: 0L }.then(LauncherAppOrder))
+                    .distinctBy { it.packageName }.take(category.appLimit)
+            }
         }.map(LauncherApp::key)
+    }
+
+    /** Everything the home screen shows outside [category]: its direct rows, its folders' apps and its other categories. */
+    private fun homeShownKeys(category: AppCategory): Set<String> = buildSet {
+        homeItems.forEach { entry ->
+            val owner = appCategories.firstOrNull { it.key == entry.key }
+            when {
+                owner != null -> if (owner.key != category.key && owner.dynamicRule != CategoryDynamicRule.RecentlyUsed) addAll(categoryItems(owner))
+                entry.key.startsWith("folder:") -> folders.filter { it.key == entry.key }.forEach { addAll(it.appKeys) }
+                else -> add(entry.key)
+            }
+        }
     }
 
     internal fun visibleHomeContent(headphones: Boolean, minuteOfDay: Int, dayOfWeek: DayOfWeek) =
@@ -613,7 +637,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                         previous.folders != snapshot.folders) refreshApps()
                     if (previous.settings.privateSpace != snapshot.settings.privateSpace) refreshPrivateApps()
                     if (previous.isLoadingSettings || previous.settings.digitalWellbeing != snapshot.settings.digitalWellbeing ||
-                        previous.needsCategoryOpenCounts != _uiState.value.needsCategoryOpenCounts) {
+                        previous.needsCategoryOpenCounts != _uiState.value.needsCategoryOpenCounts ||
+                        previous.needsCategoryRecency != _uiState.value.needsCategoryRecency) {
                         usageLoadJob?.cancel()
                         usageLoadJob = null
                         refreshUsage()
@@ -1686,6 +1711,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         if (state.isLoadingSettings || state.settingsLoadFailed) return
         val settings = state.settings.digitalWellbeing
         val needOpenCounts = state.needsCategoryOpenCounts
+        val needRecency = state.needsCategoryRecency
         val access = usageRepository.hasAccess()
         if (!settings.enabled || !access) {
             usageLoadJob?.cancel()
@@ -1694,8 +1720,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         if (forceRanking) usageLoadJob?.cancel()
         if (settings.enabled && access) _uiState.update { it.copy(usage = it.usage.copy(hasAccess = true, loading = true)) }
         usageLoadJob = viewModelScope.launch {
-            val result = usageRepository.refresh(settings, forceRanking, needOpenCounts)
-            if (_uiState.value.settings.digitalWellbeing == settings && _uiState.value.needsCategoryOpenCounts == needOpenCounts)
+            val result = usageRepository.refresh(settings, forceRanking, needOpenCounts, needRecency)
+            if (_uiState.value.settings.digitalWellbeing == settings && _uiState.value.needsCategoryOpenCounts == needOpenCounts &&
+                _uiState.value.needsCategoryRecency == needRecency)
                 _uiState.update { it.copy(usage = result) }
         }
     }

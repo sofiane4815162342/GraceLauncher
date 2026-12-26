@@ -123,8 +123,7 @@ internal fun AppCategoryEditorSettings(categoryId: String?, uiState: LauncherUiS
         add("name"); add("inclusion")
         if (category.inclusion == CategoryInclusion.Dynamic) {
             add("rule")
-            if (category.dynamicRule == CategoryDynamicRule.Notifications) add("levels")
-            if (category.dynamicRule == CategoryDynamicRule.FrequentlyOpened) add("limit")
+            if (category.dynamicRule == CategoryDynamicRule.Notifications) add("levels") else add("limit")
         }
         add("icon"); add("placement"); add("condition")
         if (category.condition == CategoryCondition.Time) {
@@ -187,6 +186,8 @@ internal fun AppCategoryEditorSettings(categoryId: String?, uiState: LauncherUiS
                                     Slider(category.appLimit.toFloat(), onValueChange = { value ->
                                         actions.updateAppCategory(category.id) { it.copy(appLimit = value.toInt().coerceIn(1, 30)) }
                                     }, enabled = enabled, valueRange = 1f..30f, steps = 28, modifier = Modifier.testTag("category_app_limit"))
+                                    if (category.dynamicRule == CategoryDynamicRule.RecentlyUsed) Text(stringResource(R.string.category_rule_recent_hint),
+                                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         })
@@ -301,6 +302,7 @@ private fun CategoryDynamicRule.label() = stringResource(when (this) {
     CategoryDynamicRule.Notifications -> R.string.category_rule_notifications
     CategoryDynamicRule.RecentlyInstalled -> R.string.recently_installed
     CategoryDynamicRule.FrequentlyOpened -> R.string.category_rule_frequent
+    CategoryDynamicRule.RecentlyUsed -> R.string.category_rule_recent
 })
 
 @Composable

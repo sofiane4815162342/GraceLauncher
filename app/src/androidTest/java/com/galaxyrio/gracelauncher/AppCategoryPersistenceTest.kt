@@ -93,6 +93,14 @@ class AppCategoryPersistenceTest {
         assertEquals(categories, AppCategory.decode(AppCategory.encode(categories)))
     }
 
+    @Test fun recentlyUsedRuleRoundTripsWithItsOwnLimit() {
+        val recent = AppCategory("recent", "Recents", placement = CategoryPlacement.Home, inclusion = CategoryInclusion.Dynamic,
+            dynamicRule = CategoryDynamicRule.RecentlyUsed, appLimit = 3)
+        assertEquals(recent, AppCategory.decode(AppCategory.encode(listOf(recent)))!!.first { it.id == "recent" })
+        val restored = AppCategory.decode("""[{"id":"recent","inclusion":"Dynamic","dynamicRule":"RecentlyUsed","appLimit":3}]""")!!.first()
+        assertEquals(recent.copy(name = null, placement = CategoryPlacement.None), restored)
+    }
+
     @Test fun unknownFieldsAndMalformedEntriesDoNotDiscardValidCategories() {
         val json = """[null,{},3,
             {"id":"custom","name":"Custom","placement":"AppList","showOnHome":true,

@@ -1011,6 +1011,7 @@
     <string name="clock_color_agenda">Testo agenda</string>
     <string name="app_category_pinned">Fissate</string>
     <string name="category_rule_frequent">Aperte più spesso</string>
+    <string name="category_rule_recent">Usate di recente</string>
     <string name="category_icon">Icona</string>
     <string name="category_placement">Mostra in</string>
     <string name="category_home">Schermata home</string>
@@ -1019,6 +1020,7 @@
     <string name="category_notification_normal">Normale</string>
     <string name="category_notification_high">Alto</string>
     <string name="category_app_count">Numero di app: %1$d</string>
+    <string name="category_rule_recent_hint">Le app già presenti nella schermata Home vengono escluse.</string>
     <string name="category_icon_music">Nota musicale</string>
     <string name="category_icon_keep">Mantieni</string>
     <string name="category_icon_notifications">Notifiche non lette</string>

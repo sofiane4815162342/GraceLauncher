@@ -944,6 +944,7 @@
     <string name="category_dynamic_rule">قاعدة ديناميكية</string>
     <string name="category_rule_notifications">تطبيقات لديها إشعارات</string>
     <string name="category_rule_frequent">الأكثر فتحًا</string>
+    <string name="category_rule_recent">المستخدمة مؤخرًا</string>
     <string name="category_icon">الأيقونة</string>
     <string name="category_placement">الإظهار في</string>
     <string name="category_home">الشاشة الرئيسية</string>
@@ -952,6 +953,7 @@
     <string name="category_notification_normal">عادي</string>
     <string name="category_notification_high">مرتفع</string>
     <string name="category_app_count">عدد التطبيقات: %1$d</string>
+    <string name="category_rule_recent_hint">تُتجاهل التطبيقات الموجودة بالفعل على الشاشة الرئيسية.</string>
     <string name="category_icon_music">نوتة موسيقية</string>
     <string name="category_icon_keep">إبقاء</string>
     <string name="category_icon_notifications">إشعارات غير مقروءة</string>

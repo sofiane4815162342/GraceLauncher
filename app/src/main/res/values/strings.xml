@@ -1165,6 +1165,7 @@
     <string name="category_dynamic_rule">Dynamic rule</string>
     <string name="category_rule_notifications">Apps with notifications</string>
     <string name="category_rule_frequent">Most frequently opened</string>
+    <string name="category_rule_recent">Recently used</string>
     <string name="category_icon">Icon</string>
     <string name="category_placement">Show in</string>
     <string name="category_home">Home screen</string>
@@ -1173,6 +1174,7 @@
     <string name="category_notification_normal">Normal</string>
     <string name="category_notification_high">High</string>
     <string name="category_app_count">Number of apps: %1$d</string>
+    <string name="category_rule_recent_hint">Apps already on the home screen are left out.</string>
     <string name="category_icon_music">Music note</string>
     <string name="category_icon_keep">Keep</string>
     <string name="category_icon_notifications">Notifications unread</string>

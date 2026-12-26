@@ -13,9 +13,13 @@ val BuiltInCategoryIds: Set<String> = setOf(FavoritesCategoryId, MusicCategoryId
 enum class CategoryCondition { Always, Headphones, Time }
 enum class CategoryPlacement { None, Home, AppList }
 enum class CategoryInclusion { Manual, Dynamic }
-enum class CategoryDynamicRule { Notifications, RecentlyInstalled, FrequentlyOpened }
+enum class CategoryDynamicRule { Notifications, RecentlyInstalled, FrequentlyOpened, RecentlyUsed }
 enum class CategoryNotificationLevel { Silent, Normal, High }
 enum class CategoryIcon { None, MusicNote, Keep, NotificationsUnread, Circle, Info, Schedule, ClearDay, Bedtime }
+
+/** Rules computed from usage statistics; they need Digital Wellbeing and usage access. */
+internal val CategoryDynamicRule.usesUsageStats: Boolean
+    get() = this == CategoryDynamicRule.FrequentlyOpened || this == CategoryDynamicRule.RecentlyUsed
 
 private fun defaultCategoryIcon(id: String): CategoryIcon = when (id) {
     FavoritesCategoryId -> CategoryIcon.None
