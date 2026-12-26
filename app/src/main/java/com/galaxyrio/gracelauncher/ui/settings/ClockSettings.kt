@@ -70,6 +70,7 @@ internal fun AppSelectionSettings(
             query = queryState, onSelect = { onSelect(it.key) },
             modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
             searchTag = "${tag}_app_query", itemTagPrefix = "${tag}_app", singleChoice = true, enabled = enabled && ready,
+            splitLookAlike = uiState.settings.listAppearance.alphabet.splitLookAlike,
             emptyContent = {
                 when {
                     uiState.appLoadFailed -> {

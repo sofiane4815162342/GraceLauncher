@@ -29,6 +29,8 @@
     <string name="alphabet_native_sections_summary">Εμφάνιση των ονομάτων εφαρμογών σε άλλα αλφάβητα κάτω από τα δικά τους γράμματα στη λίστα A-Z αντί για τα γράμματα της μεταγραφής</string>
     <string name="alphabet_duplicate_romanized">Διπλότυπο στο λατινικό ευρετήριο</string>
     <string name="alphabet_duplicate_romanized_summary">Εμφάνιση κάθε εφαρμογής και κάτω από το λατινικό γράμμα του μεταγραμματισμένου ονόματός της, ώστε να βρίσκεται με οποιαδήποτε γραφή</string>
+    <string name="alphabet_split_look_alike">Διαχωρισμός όμοιων γραμμάτων</string>
+    <string name="alphabet_split_look_alike_summary">Τα γράμματα που ταυτίζονται με λατινικά (π.χ. Α, Ρ, Ν) παίρνουν δική τους ενότητα αντί να μοιράζονται τη λατινική</string>
     <string name="back_home">Πίσω στην αρχική</string>
     <string name="jump_to_letter">Εφαρμογές που ξεκινάνε με %1$s</string>
     <string name="jump_to_section">Πήγαινε στο %1$s</string>

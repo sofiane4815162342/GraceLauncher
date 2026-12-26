@@ -103,6 +103,8 @@
     <string name="alphabet_native_sections_summary">Mostrar nomes de apps em outros alfabetos sob as próprias letras no índice A-Z em vez das transliteradas</string>
     <string name="alphabet_duplicate_romanized">Duplicar no índice latino</string>
     <string name="alphabet_duplicate_romanized_summary">Listar cada app também sob a letra latina do nome transliterado, para encontrá-la por qualquer grafia</string>
+    <string name="alphabet_split_look_alike">Separar letras parecidas</string>
+    <string name="alphabet_split_look_alike_summary">Letras iguais a uma latina, como В, К e А, passam a ter uma seção própria em vez de dividirem a latina</string>
     <string name="back_home">Voltar à tela inicial</string>
     <string name="jump_to_letter">Aplicativos que começam com %1$s</string>
     <string name="jump_to_section">Ir para %1$s</string>

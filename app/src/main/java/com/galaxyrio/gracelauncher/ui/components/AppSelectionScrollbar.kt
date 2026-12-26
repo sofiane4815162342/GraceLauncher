@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.galaxyrio.gracelauncher.R
-import com.galaxyrio.gracelauncher.data.LauncherApp
 import kotlin.math.roundToInt
 
 private data class AppScrollMetrics(
@@ -64,11 +63,11 @@ private fun LazyListState.appScrollMetrics(count: Int, keyPrefix: String): AppSc
 @Composable
 internal fun AppSelectionScrollbar(
     state: LazyListState,
-    apps: List<LauncherApp>,
+    sections: List<String>,
     enabled: Boolean,
     modifier: Modifier = Modifier,
     tag: String,
-) = SelectionScrollbar(state, apps.map { it.section }, enabled, modifier, tag)
+) = SelectionScrollbar(state, sections, enabled, modifier, tag)
 
 /** The same bounded list scrubber also serves the font manager. */
 @Composable

@@ -7,6 +7,7 @@ import com.galaxyrio.gracelauncher.data.FolderPlacement
 import com.galaxyrio.gracelauncher.data.LauncherApp
 import com.galaxyrio.gracelauncher.data.LauncherAppOrder
 import com.galaxyrio.gracelauncher.data.LauncherFolder
+import com.galaxyrio.gracelauncher.data.appOrder
 import com.galaxyrio.gracelauncher.data.sectionForLabel
 import com.galaxyrio.gracelauncher.ui.drawer.AppListModel
 import com.galaxyrio.gracelauncher.ui.drawer.DrawerItem
@@ -85,5 +86,34 @@ class LauncherSortingTest {
         assertEquals(listOf("G", "Г"), items.filterIsInstance<DrawerItem.Folder>().map { it.section })
         // The same folder in two sections must not share a LazyColumn key.
         assertEquals(items.size, items.map { it.key }.distinct().size)
+    }
+
+    @Test
+    fun lookAlikeLettersGetTheirOwnSectionsWhenSplit() {
+        val apps = listOf("ВКонтакте", "Chrome", "Bank", "Календарь", "Яндекс").mapIndexed { i, label ->
+            LauncherApp(ComponentName("example.sorting", "App$i"), label, null)
+        }
+        // By default В and К share the Latin sections.
+        assertEquals(listOf("B", "C", "K", "Я"), AppListModel(apps).items.filterIsInstance<DrawerItem.Header>().map { it.section })
+        val items = AppListModel(apps, splitLookAlike = true).items
+        // Latin first, then Cyrillic in Russian order: В before К before Я.
+        assertEquals(listOf("B", "C", "В", "К", "Я"), items.filterIsInstance<DrawerItem.Header>().map { it.section })
+        assertEquals(listOf("Bank", "Chrome", "ВКонтакте", "Календарь", "Яндекс"),
+            items.filterIsInstance<DrawerItem.App>().map { it.app.label })
+        // Duplicated apps keep unique keys, and the native copy keeps the app's own key.
+        val rows = AppListModel(apps, duplicateRomanized = true, splitLookAlike = true).items.filterIsInstance<DrawerItem.App>()
+        assertEquals(rows.map { it.key }.toSet().size, rows.size)
+        assertEquals(apps.first().key, rows.first { it.section == "В" }.key)
+    }
+
+    @Test
+    fun selectionListsFollowTheSameLookAlikePolicy() {
+        val apps = listOf("ВКонтакте", "Chrome").mapIndexed { i, label ->
+            LauncherApp(ComponentName("example.sorting", "App$i"), label, null)
+        }
+        assertEquals(listOf("ВКонтакте", "Chrome"), apps.sortedWith(appOrder { sectionForLabel(it.label) }).map { it.label })
+        // Split, В follows A–Z, so Chrome comes first.
+        assertEquals(listOf("Chrome", "ВКонтакте"),
+            apps.sortedWith(appOrder { sectionForLabel(it.label, splitLookAlike = true) }).map { it.label })
     }
 }

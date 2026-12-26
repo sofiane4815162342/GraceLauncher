@@ -12,6 +12,7 @@ import com.galaxyrio.gracelauncher.data.WorkProfileFolderId
 import com.galaxyrio.gracelauncher.data.LauncherSortKeyOrder
 import com.galaxyrio.gracelauncher.data.SectionOrder
 import com.galaxyrio.gracelauncher.data.romanizedSection
+import com.galaxyrio.gracelauncher.data.sectionForLabel
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -78,7 +79,8 @@ class AppListModel(apps: List<LauncherApp>, folders: List<LauncherFolder> = empt
     appList: AppListLayout = AppListLayout(), categories: List<AppCategory> = emptyList(),
     categoryItems: Map<String, List<LauncherApp>> = emptyMap(), headphones: Boolean = false, minuteOfDay: Int = 0,
     dayOfWeek: DayOfWeek = LocalDate.now().dayOfWeek,
-    private val multilingualSections: Boolean = true, private val duplicateRomanized: Boolean = false) {
+    private val multilingualSections: Boolean = true, private val duplicateRomanized: Boolean = false,
+    private val splitLookAlike: Boolean = false) {
     private val settingsApp = (apps.firstOrNull { it.isLauncherSettings && it.user == null }
         ?: apps.firstOrNull(LauncherApp::isLauncherSettings))
         .takeIf { appList.showGraceLauncher && appList.showGraceSettings }
@@ -95,8 +97,9 @@ class AppListModel(apps: List<LauncherApp>, folders: List<LauncherFolder> = empt
     private fun sectionsFor(app: LauncherApp): List<String> {
         if (!multilingualSections) return listOf(romanizedSection(app.label))
         val romanized = romanizedSection(app.label)
-        return if (duplicateRomanized && romanized != app.section && romanized != "#")
-            listOf(app.section, romanized) else listOf(app.section)
+        val section = sectionForLabel(app.label, splitLookAlike)
+        return if (duplicateRomanized && romanized != section && romanized != "#")
+            listOf(section, romanized) else listOf(section)
     }
     private val appLetters = grouped.keys.filter { it != "#" }.sortedWith(SectionOrder) +
         if ("#" in grouped) listOf("#") else emptyList()
@@ -121,7 +124,7 @@ class AppListModel(apps: List<LauncherApp>, folders: List<LauncherFolder> = empt
                         val folder = inlineFolders[app.key]
                         // A romanized duplicate shares its app or folder with the native
                         // section and needs a distinct LazyColumn key of its own.
-                        val suffix = if (multilingualSections && duplicateRomanized && app.section != letter) "@$letter" else ""
+                        val suffix = if (multilingualSections && duplicateRomanized && sectionForLabel(app.label, splitLookAlike) != letter) "@$letter" else ""
                         add(if (folder == null) DrawerItem.App(app, letter, app.key + suffix)
                             else DrawerItem.Folder(folder, letter, folder.key + suffix))
                     }

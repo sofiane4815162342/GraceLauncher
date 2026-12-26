@@ -127,13 +127,14 @@ private object RomanizedLabels {
 /**
  * The section shows an alphabetic label's first letter as written instead of
  * its transliteration bucket: it keeps its native letter (Я stays Я, Γ stays Γ)
- * or joins the Latin homoglyph's section (К joins K, Ρ joins P). A homoglyph
- * section is always displayed by its Latin letter only — no duplicate glyph.
- * Han labels keep their pinyin section because a section per ideograph would
- * not be an index at all; every other script keeps the romanized A–Z section,
- * including the search index and within-section order.
+ * or, unless [splitLookAlike] is set, joins the Latin homoglyph's section
+ * (К joins K, Ρ joins P). A homoglyph section is always displayed by its Latin
+ * letter only — no duplicate glyph. Han labels keep their pinyin section
+ * because a section per ideograph would not be an index at all; every other
+ * script keeps the romanized A–Z section, including the search index and
+ * within-section order.
  */
-fun sectionForLabel(label: String): String {
+fun sectionForLabel(label: String, splitLookAlike: Boolean = false): String {
     val initial = labelFirstLetter(label) ?: return sectionForSortKey(appSortKey(label))
     val native = when (Character.UnicodeScript.of(initial.codePointAt(0))) {
         Character.UnicodeScript.CYRILLIC -> initial
@@ -142,7 +143,7 @@ fun sectionForLabel(label: String): String {
             Normalizer.normalize(initial, Normalizer.Form.NFKD).replace(combiningMarks, "").ifEmpty { initial }
         else -> return sectionForSortKey(appSortKey(label))
     }
-    return latinHomoglyphs[native[0]]?.toString() ?: native
+    return if (splitLookAlike) native else latinHomoglyphs[native[0]]?.toString() ?: native
 }
 
 /** Latin sections first, then Cyrillic in Russian order, Greek in Greek order, other scripts, then '#'. */
@@ -179,8 +180,11 @@ private fun sectionForSortKey(key: String): String {
 internal fun romanizedSection(label: String): String = sectionForSortKey(appSortKey(label))
 
 /** Stable across refreshes and renames, regardless of the device UI language. */
-val LauncherAppOrder: Comparator<LauncherApp> = compareBy<LauncherApp> { it.section == "#" }
-    .thenBy(SectionOrder) { it.section }.thenBy { it.sortKey }.thenBy { it.label }.thenBy { it.key }
+val LauncherAppOrder: Comparator<LauncherApp> = appOrder { it.section }
+
+/** The same policy under another section function, e.g. look-alike letters kept apart. */
+internal fun appOrder(section: (LauncherApp) -> String): Comparator<LauncherApp> = compareBy<LauncherApp> { section(it) == "#" }
+    .thenBy(SectionOrder) { section(it) }.thenBy { it.sortKey }.thenBy { it.label }.thenBy { it.key }
 
 /** The same alphabetical policy for named entries that are not LauncherApps. */
 internal val LauncherLabelOrder: Comparator<String> = compareBy<String> { sectionForLabel(it) == "#" }

@@ -640,6 +640,8 @@
     <string name="alphabet_native_sections_summary">Afficher les noms d’applications dans d’autres alphabets sous leurs propres lettres dans l’index A-Z plutôt que sous leurs lettres translittérées</string>
     <string name="alphabet_duplicate_romanized">Dupliquer dans l’index latin</string>
     <string name="alphabet_duplicate_romanized_summary">Lister aussi chaque application sous la lettre latine de son nom translittéré, pour la retrouver quelle que soit l’écriture</string>
+    <string name="alphabet_split_look_alike">Séparer les lettres identiques</string>
+    <string name="alphabet_split_look_alike_summary">Les lettres identiques à une lettre latine, comme В, К et А, obtiennent leur propre section au lieu de partager la lettre latine</string>
     <string name="alphabet_automatic_spacing">Automatique · espacement de %1$d dp</string>
     <string name="settings_palette_style">Style de la palette</string>
     <string name="palette_tonal_spot">Tonalité ponctuelle</string>

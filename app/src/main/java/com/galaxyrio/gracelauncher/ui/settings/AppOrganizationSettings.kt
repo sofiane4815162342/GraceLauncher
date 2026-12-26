@@ -92,6 +92,7 @@ internal fun HiddenAppsSettings(uiState: LauncherUiState, actions: LauncherActio
             onSelect = { app -> if (app.key !in folderHidden) selection = selection + (app.key to (app.key !in selectedKeys)) },
             modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
             enabled = enabled, itemTagPrefix = "hidden_app",
+            splitLookAlike = uiState.settings.listAppearance.alphabet.splitLookAlike,
             lockedKeys = folderHidden, lockedLabel = stringResource(R.string.desktop_hidden_by_group),
         ) {
             item {

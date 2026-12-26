@@ -27,7 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.galaxyrio.gracelauncher.R
 import com.galaxyrio.gracelauncher.ui.settings.LocalSettingsBottomInset
 import com.galaxyrio.gracelauncher.data.LauncherApp
-import com.galaxyrio.gracelauncher.data.LauncherAppOrder
+import com.galaxyrio.gracelauncher.data.appOrder
+import com.galaxyrio.gracelauncher.data.sectionForLabel
 import com.galaxyrio.gracelauncher.data.AppSearchIndex
 import com.galaxyrio.gracelauncher.data.SearchQuery
 
@@ -49,6 +50,7 @@ internal fun AppSelectionList(
     lockedLabel: String? = null,
     userScrollEnabled: Boolean = true,
     showApps: Boolean = true,
+    splitLookAlike: Boolean = false,
     emptyContent: @Composable () -> Unit = {
         Text(stringResource(R.string.search_no_results), Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
     },
@@ -56,9 +58,11 @@ internal fun AppSelectionList(
 ) {
     val term = query.text.toString().trim()
     val names = remember(apps) { apps.associate { it.key to AppSearchIndex(it) } }
-    val filtered = remember(apps, names, term) {
+    // The scrollbar shows the same sections as the A–Z index, look-alike letters included or merged.
+    val section = remember(splitLookAlike) { { app: LauncherApp -> sectionForLabel(app.label, splitLookAlike) } }
+    val filtered = remember(apps, names, term, section) {
         val query = SearchQuery(term, fuzzy = false)
-        apps.filter { names.getValue(it.key).matches(query) }.sortedWith(LauncherAppOrder)
+        apps.filter { names.getValue(it.key).matches(query) }.sortedWith(appOrder(section))
     }
     Box(modifier.fillMaxSize()) {
         LazyColumn(
@@ -85,7 +89,7 @@ internal fun AppSelectionList(
             }
         }
         if (showApps) AppSelectionScrollbar(
-            state, filtered, enabled = userScrollEnabled,
+            state, filtered.map(section), enabled = userScrollEnabled,
             modifier = Modifier.align(Alignment.CenterEnd).padding(bottom = LocalSettingsBottomInset.current), tag = "${listTag}_scrollbar",
         )
     }

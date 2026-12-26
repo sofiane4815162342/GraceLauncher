@@ -779,11 +779,12 @@ internal fun LauncherScreen(
     val alphabetSettings = uiState.settings.listAppearance.alphabet
     val model = remember(appListApps, uiState.folders, privateFolder, privateExpanded, privateApps, recentFolder, workFolder, workExpanded,
         workApps, usageRanking, appListLayout, appCategories, categoryMembers, categoryHeadphones, categoryMinute, categoryDay,
-        alphabetSettings.multilingualSections, alphabetSettings.duplicateRomanized) {
+        alphabetSettings.multilingualSections, alphabetSettings.duplicateRomanized, alphabetSettings.splitLookAlike) {
         AppListModel(appListApps, uiState.folders, privateFolder, privateExpanded, privateApps, recentFolder, workFolder, workExpanded, workApps,
             usageRanking = usageRanking, appList = appListLayout, categories = appCategories, categoryItems = categoryMembers,
             headphones = categoryHeadphones, minuteOfDay = categoryMinute, dayOfWeek = categoryDay,
-            multilingualSections = alphabetSettings.multilingualSections, duplicateRomanized = alphabetSettings.duplicateRomanized)
+            multilingualSections = alphabetSettings.multilingualSections, duplicateRomanized = alphabetSettings.duplicateRomanized,
+            splitLookAlike = alphabetSettings.splitLookAlike)
     }
     val drawerState = rememberLazyListState()
     val appearance = rememberLauncherAppearance(uiState.textMode, uiState.themedIcons,

@@ -113,28 +113,33 @@ internal fun AlphabetSettings(uiState: LauncherUiState, actions: LauncherActions
                         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                         item("sections") {
                             SettingsToggleItem(stringResource(R.string.alphabet_native_sections), stringResource(R.string.alphabet_native_sections_summary),
-                                draft.multilingualSections, 0, 12, "alphabet_native_sections", enabled = enabled) { value ->
+                                draft.multilingualSections, 0, 13, "alphabet_native_sections", enabled = enabled) { value ->
                                 change { it.copy(multilingualSections = value) }
                             }
                         }
+                        item("split") {
+                            SettingsToggleItem(stringResource(R.string.alphabet_split_look_alike), stringResource(R.string.alphabet_split_look_alike_summary),
+                                draft.splitLookAlike, 1, 13, "alphabet_split_look_alike",
+                                enabled = enabled && draft.multilingualSections) { value -> change { it.copy(splitLookAlike = value) } }
+                        }
                         item("duplicate") {
                             SettingsToggleItem(stringResource(R.string.alphabet_duplicate_romanized), stringResource(R.string.alphabet_duplicate_romanized_summary),
-                                draft.duplicateRomanized, 1, 12, "alphabet_duplicate_romanized",
+                                draft.duplicateRomanized, 2, 13, "alphabet_duplicate_romanized",
                                 enabled = enabled && draft.multilingualSections) { value -> change { it.copy(duplicateRomanized = value) } }
                         }
                         item("font") {
                             SettingsActionItem(stringResource(R.string.settings_font), appFontLabel(draft.fontId),
-                                2, 12, "alphabet_font", enabled = enabled, onClick = { dialog = "font" })
+                                3, 13, "alphabet_font", enabled = enabled, onClick = { dialog = "font" })
                         }
                         item("color") {
                             SettingsActionItem(stringResource(R.string.alphabet_letter_color), fontColorSummary(draft.fontColor, onWallpaper = true),
-                                3, 12, "alphabet_color", enabled = enabled, modifier = colorModifier, trailing = {
+                                4, 13, "alphabet_color", enabled = enabled, modifier = colorModifier, trailing = {
                                     Surface(Modifier.size(24.dp), shape = MaterialTheme.shapes.small,
                                         color = resolvedFontColor(draft.fontColor, onWallpaper = true)) {}
                                 }, onClick = { dialog = "color" })
                         }
                         item("font_size") {
-                            DesignerSegment(4, 12, "alphabet_font_size_control") {
+                            DesignerSegment(5, 13, "alphabet_font_size_control") {
                                 DesignerSlider(stringResource(R.string.clock_size), draft.fontSize.toFloat(), defaults.fontSize.toFloat(),
                                     10f..28f, enabled, "alphabet_font_size", suffix = "sp",
                                     onFinished = { value -> change { it.copy(fontSize = value.roundToInt()) } }) {
@@ -143,7 +148,7 @@ internal fun AlphabetSettings(uiState: LauncherUiState, actions: LauncherActions
                             }
                         }
                         item("shape") {
-                            DesignerSegment(5, 12, "alphabet_shape") {
+                            DesignerSegment(6, 13, "alphabet_shape") {
                                 Text(stringResource(R.string.alphabet_indicator_shape))
                                 val design = IconDesign(shape = draft.indicatorShape, cookieSides = draft.cookieSides,
                                     pebbleRoundness = draft.pebbleRoundness, squareCornerRadius = draft.squareCornerRadius)
@@ -157,7 +162,7 @@ internal fun AlphabetSettings(uiState: LauncherUiState, actions: LauncherActions
                             }
                         }
                         item("top") {
-                            DesignerSegment(6, 12, "alphabet_top_control") {
+                            DesignerSegment(7, 13, "alphabet_top_control") {
                                 if (draft.topPercent == null) Text(
                                     stringResource(R.string.alphabet_automatic_spacing, AlphabetAppearance.DefaultStepDp.roundToInt()),
                                     Modifier.testTag("alphabet_top_automatic"), style = MaterialTheme.typography.labelMedium,
@@ -173,7 +178,7 @@ internal fun AlphabetSettings(uiState: LauncherUiState, actions: LauncherActions
                             }
                         }
                         item("bottom") {
-                            DesignerSegment(7, 12, "alphabet_bottom_control") {
+                            DesignerSegment(8, 13, "alphabet_bottom_control") {
                                 DesignerSlider(stringResource(R.string.alphabet_bottom), draft.bottomPercent.toFloat(),
                                     maxOf(defaults.bottomPercent, (draft.topPercent ?: 0) + 1).toFloat(),
                                     ((draft.topPercent ?: 0) + 1f)..100f, enabled, "alphabet_bottom",
@@ -184,10 +189,10 @@ internal fun AlphabetSettings(uiState: LauncherUiState, actions: LauncherActions
                         }
                         item("free") {
                             SettingsToggleItem(stringResource(R.string.alphabet_free_movement), null,
-                                draft.freeMovement, 8, 12, "alphabet_free_movement", enabled = enabled) { value -> change { it.copy(freeMovement = value) } }
+                                draft.freeMovement, 9, 13, "alphabet_free_movement", enabled = enabled) { value -> change { it.copy(freeMovement = value) } }
                         }
                         item("touch_width") {
-                            DesignerSegment(9, 12, "alphabet_touch_width_control") {
+                            DesignerSegment(10, 13, "alphabet_touch_width_control") {
                                 DesignerSlider(stringResource(R.string.alphabet_touch_width), draft.rightTouchWidth.toFloat(),
                                     defaults.rightTouchWidth.toFloat(), 28f..56f, enabled, "alphabet_touch_width", suffix = "dp",
                                     onFinished = { value -> change { it.copy(rightTouchWidth = value.roundToInt()) } }) {
@@ -197,12 +202,12 @@ internal fun AlphabetSettings(uiState: LauncherUiState, actions: LauncherActions
                         }
                         item("left") {
                             SettingsToggleItem(stringResource(R.string.list_left_alphabet), null,
-                                uiState.settings.listAppearance.leftAlphabet, 10, 12, "list_left_alphabet", enabled = enabled) { value ->
+                                uiState.settings.listAppearance.leftAlphabet, 11, 13, "list_left_alphabet", enabled = enabled) { value ->
                                 actions.updateSettings { current -> current.copy(listAppearance = current.listAppearance.copy(leftAlphabet = value)) }
                             }
                         }
                         item("show_in") {
-                            DesignerSegment(11, 12, "alphabet_show_in") {
+                            DesignerSegment(12, 13, "alphabet_show_in") {
                                 Text(stringResource(R.string.alphabet_show_in))
                                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                                     horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
@@ -283,10 +288,11 @@ private fun rememberAlphabetPreviewModel(uiState: LauncherUiState): AppListModel
     val day = time.dayOfWeek
     val alphabet = settings.listAppearance.alphabet
     return remember(apps, uiState.folders, privateFolder, workFolder, recentFolder, settings.listAppearance.appList, categories, members, headphones, minute, day,
-        alphabet.multilingualSections, alphabet.duplicateRomanized) {
+        alphabet.multilingualSections, alphabet.duplicateRomanized, alphabet.splitLookAlike) {
         AppListModel(apps, uiState.folders, privateFolder, recentlyInstalledFolder = recentFolder, workFolder = workFolder,
             appList = settings.listAppearance.appList, categories = categories, categoryItems = members,
             headphones = headphones, minuteOfDay = minute, dayOfWeek = day,
-            multilingualSections = alphabet.multilingualSections, duplicateRomanized = alphabet.duplicateRomanized)
+            multilingualSections = alphabet.multilingualSections, duplicateRomanized = alphabet.duplicateRomanized,
+            splitLookAlike = alphabet.splitLookAlike)
     }
 }

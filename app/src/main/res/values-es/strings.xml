@@ -598,6 +598,8 @@
     <string name="alphabet_native_sections_summary">Mostrar los nombres de apps en otros alfabetos bajo sus propias letras en el índice A-Z en lugar de sus transliteraciones</string>
     <string name="alphabet_duplicate_romanized">Duplicar en el índice latino</string>
     <string name="alphabet_duplicate_romanized_summary">Mostrar cada aplicación también bajo la letra latina de su nombre transliterado, para encontrarla con cualquier grafía</string>
+    <string name="alphabet_split_look_alike">Separar letras parecidas</string>
+    <string name="alphabet_split_look_alike_summary">Las letras que coinciden con una latina, como В, К y А, obtienen su propia sección en lugar de compartir la latina</string>
     <string name="alphabet_automatic_spacing">Automático · %1$d dp espaciado</string>
     <string name="grace_button_position_size">Posición y tamaño</string>
     <string name="grace_button_alignment">Alineación</string>

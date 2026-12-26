@@ -19,6 +19,11 @@ class AlphabetAppearanceTest {
         assertNull(value.topPercent)
     }
 
+    @Test fun lookAlikeLettersAreSeparatedByDefaultAndSurviveNormalization() {
+        assertTrue(AlphabetAppearance().splitLookAlike)
+        assertFalse(AlphabetAppearance().copy(splitLookAlike = false).normalized().splitLookAlike)
+    }
+
     @Test fun pageVisibilityUsesTheLegacyHomePreferenceUntilExplicitlyChanged() {
         val defaults = AlphabetAppearance()
         assertTrue(defaults.showsOnHome(legacyHideAlphabet = false))

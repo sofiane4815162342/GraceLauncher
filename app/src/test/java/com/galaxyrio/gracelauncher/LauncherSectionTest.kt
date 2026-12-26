@@ -61,6 +61,19 @@ class LauncherSectionTest {
     }
 
     @Test
+    fun lookAlikeLettersKeepTheirOwnSectionWhenSplit() {
+        // The same letters as above, each in a section of its own.
+        assertEquals("А", sectionForLabel("Аптека", splitLookAlike = true))
+        assertEquals("В", sectionForLabel("ВКонтакте", splitLookAlike = true))
+        assertEquals("Н", sectionForLabel("Настройки", splitLookAlike = true))
+        assertEquals("Р", sectionForLabel("Радио", splitLookAlike = true))
+        assertEquals("Ρ", sectionForLabel("Ρολόι", splitLookAlike = true))
+        // Letters without a Latin twin are unaffected.
+        assertEquals("Я", sectionForLabel("Яндекс", splitLookAlike = true))
+        assertEquals("C", sectionForLabel("chrome", splitLookAlike = true))
+    }
+
+    @Test
     fun greekLabelsKeepTheirNativeSection() {
         assertEquals("Λ", sectionForLabel("Λειτουργικό"))
         assertEquals("Δ", sectionForLabel("δοκιμή"))

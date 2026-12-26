@@ -986,6 +986,8 @@
     <string name="alphabet_native_sections_summary">在 A-Z 列表中按应用名称的原文首字母分区显示，而不是按音译字母</string>
     <string name="alphabet_duplicate_romanized">在拉丁字母中重复显示</string>
     <string name="alphabet_duplicate_romanized_summary">同时把应用显示在其音译名称的拉丁字母下，两种写法都能找到它</string>
+    <string name="alphabet_split_look_alike">拆分形近字母</string>
+    <string name="alphabet_split_look_alike_summary">与拉丁字母外形相同的字母（如 В、К、А）将单独分组，不再并入对应的拉丁字母</string>
     <string name="alphabet_automatic_spacing">自动排列 · %1$d dp 间距</string>
     <string name="settings_palette_style">调色板风格</string>
     <string name="palette_tonal_spot">色调点缀 (Tonal spot)</string>

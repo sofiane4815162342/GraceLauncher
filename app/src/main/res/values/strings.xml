@@ -993,6 +993,8 @@
     <string name="alphabet_native_sections_summary">Show app names in other scripts under their own letters in the A–Z index instead of their transliterated ones</string>
     <string name="alphabet_duplicate_romanized">Duplicate in Latin index</string>
     <string name="alphabet_duplicate_romanized_summary">Also list each app under the Latin letter of its transliterated name, so either spelling finds it</string>
+    <string name="alphabet_split_look_alike">Separate look-alike letters</string>
+    <string name="alphabet_split_look_alike_summary">Give letters that match a Latin one, such as В, К and А, their own section instead of sharing the Latin one</string>
     <string name="alphabet_automatic_spacing">Automatic · %1$d dp spacing</string>
     <string name="settings_palette_style">Palette style</string>
     <string name="palette_tonal_spot">Tonal spot</string>

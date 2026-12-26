@@ -341,7 +341,8 @@ internal fun CategoryItemsEditor(category: AppCategory, uiState: LauncherUiState
         selected = (if (dynamic) uiState.categoryItems(category) else category.itemKeys).map { key ->
             val app = uiState.findItem(key)
             SelectionEntry(key, app?.label ?: stringResource(R.string.popup_item_unavailable), app)
-        }, apps = uiState.allApps, enabled = !uiState.isLoadingSettings && !uiState.settingsLoadFailed,
+        }, apps = uiState.allApps, splitLookAlike = uiState.settings.listAppearance.alphabet.splitLookAlike,
+        enabled = !uiState.isLoadingSettings && !uiState.settingsLoadFailed,
         onToggle = { actions.toggleCategoryItem(category.id, it) },
         onRemove = { key -> actions.updateAppCategory(category.id) { it.copy(itemKeys = it.itemKeys - key) } },
         onReorder = { keys -> actions.updateAppCategory(category.id) { it.copy(itemKeys = mergeHomeOrder(keys, it.itemKeys)) } },
@@ -430,7 +431,8 @@ internal fun PopupEditorScreen(owner: LauncherApp, uiState: LauncherUiState, act
         title = if (widgetScreen) stringResource(R.string.widget_screen_edit) else if (isWidgetStack) stringResource(R.string.widget_stack_edit) else if (isStack) stringResource(R.string.app_stack_edit) else stringResource(R.string.edit_app_popup, owner.label),
         tag = if (widgetScreen) "widget_screen_editor" else "popup_editor", selected = selected,
         emptyMessage = if (isStack) stringResource(R.string.app_stack_empty) else null,
-        apps = uiState.allApps.filterNot { it.key == owner.key }, enabled = ready,
+        apps = uiState.allApps.filterNot { it.key == owner.key }, splitLookAlike = uiState.settings.listAppearance.alphabet.splitLookAlike,
+        enabled = ready,
         shortcuts = shortcuts.takeUnless { isFolder }, shortcutTitle = stringResource(R.string.popup_app_shortcuts, owner.label),
         header = header,
         shortcutStatus = result.status, onRetry = { retry++ }, onRequestAccess = actions.requestDefaultHome,
@@ -487,6 +489,8 @@ private fun ItemSelectionScreen(
     loading: Boolean = false,
     emptyMessage: String? = null,
     showApps: Boolean = true,
+    /** Follows the A–Z index: look-alike letters get their own section. */
+    splitLookAlike: Boolean = false,
     checkboxOnly: Boolean = false,
     onEditSelected: (SelectionEntry) -> (() -> Unit)? = { null },
 ) {
@@ -521,7 +525,7 @@ private fun ItemSelectionScreen(
             modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(),
             state = list, listTag = "${tag}_list", searchTag = "${tag}_search", itemTagPrefix = "favorite_all",
             enabled = enabled && reorder.draggingKey == null, userScrollEnabled = reorder.draggingKey == null,
-            showApps = showApps && !reorderOnly,
+            showApps = showApps && !reorderOnly, splitLookAlike = splitLookAlike,
         ) {
             if (header != null) item(key = "editor_header", contentType = "header") { header() }
             item(key = "selected_header", contentType = "header") { SelectionHeading(stringResource(R.string.favorites_selected), "${tag}_selected") }

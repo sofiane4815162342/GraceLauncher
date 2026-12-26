@@ -23,6 +23,8 @@ data class AlphabetAppearance(
     val multilingualSections: Boolean = true,
     /** List an app under its romanized letter too; needs multilingualSections. */
     val duplicateRomanized: Boolean = false,
+    /** Letters that match a Latin one (В, К, А…) get their own section instead of the Latin one; needs multilingualSections. */
+    val splitLookAlike: Boolean = true,
 ) {
     fun showsOnHome(legacyHideAlphabet: Boolean): Boolean = showOnHome ?: !legacyHideAlphabet
 
@@ -56,6 +58,7 @@ data class AlphabetAppearance(
         put("showOnHome", value.showOnHome ?: JSONObject.NULL); put("showInAppList", value.showInAppList)
         put("rightTouchWidth", value.rightTouchWidth)
         put("multilingualSections", value.multilingualSections); put("duplicateRomanized", value.duplicateRomanized)
+        put("splitLookAlike", value.splitLookAlike)
     } }
 
     companion object {
@@ -83,6 +86,7 @@ data class AlphabetAppearance(
                     rightTouchWidth = it.optInt("rightTouchWidth", defaults.rightTouchWidth),
                     multilingualSections = it.optBoolean("multilingualSections", defaults.multilingualSections),
                     duplicateRomanized = it.optBoolean("duplicateRomanized", defaults.duplicateRomanized),
+                    splitLookAlike = it.optBoolean("splitLookAlike", defaults.splitLookAlike),
                 ).normalized()
             } ?: defaults
         }

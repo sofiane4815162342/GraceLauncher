@@ -655,6 +655,8 @@
     <string name="alphabet_native_sections_summary">App-Namen in anderen Schriften im A-Z-Verzeichnis unter ihren eigenen Buchstaben zeigen statt unter ihren transliterierten</string>
     <string name="alphabet_duplicate_romanized">Im lateinischen Index wiederholen</string>
     <string name="alphabet_duplicate_romanized_summary">Jede App zusätzlich unter dem lateinischen Buchstaben ihres transliterierten Namens aufführen, damit beide Schreibweisen sie finden</string>
+    <string name="alphabet_split_look_alike">Gleich aussehende Buchstaben trennen</string>
+    <string name="alphabet_split_look_alike_summary">Buchstaben, die einem lateinischen Buchstaben gleichen (z. B. В, К, А), bekommen einen eigenen Abschnitt statt des lateinischen</string>
     <string name="alphabet_automatic_spacing">Automatisch · %1$d dp Abstand</string>
     <string name="settings_palette_style">Farbpaletten-Stil</string>
     <string name="palette_tonal_spot">Farbfleck</string>

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The A–Z list now groups app names in non-Latin alphabets under their own native letters (Я for Яндекс, Γ for Greek names) instead of transliteration-based sections. Letters that look the same in the Latin and other alphabets (К, А, О, Ρ, …) share one section displayed by its Latin letter only, e.g. Календарь sits under "K", so each app stays in a single predictable place. Chinese names keep their pinyin sections. Transliterated search still works.
+- The A–Z list now groups app names in non-Latin alphabets under their own native letters (Я for Яндекс, Γ for Greek names, В for ВКонтакте) instead of transliteration-based sections. Letters that look the same in the Latin and other alphabets (К, А, О, Ρ, …) get a section of their own too; turn off "Separate look-alike letters" to merge them into the matching Latin section, e.g. Календарь under "K". Chinese names keep their pinyin sections. Transliterated search still works.
 - Apps the system keeps suspended, for example apps frozen by Hail in Suspend mode, now keep their place in the list with a black-and-white, dimmed icon and get their colour back as soon as they are resumed. Themed icons, which have no colour to lose, are only dimmed.
 - Dynamic categories: the number of apps is now adjustable for the "Recently Installed" rule instead of a fixed eight, and a new "Recently Used" rule shows the apps you opened last, leaving out the ones the home screen already shows. It needs Digital wellbeing and usage access, like "Most frequently opened".
 
